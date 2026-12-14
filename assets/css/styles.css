@@ -34,6 +34,8 @@
   --line-light: #e3e3e6;    /* bordes sobre blanco */
   --surface-dark: #161617;
   --surface-light: #f5f5f7;
+  --accent: #2b3bff;        /* azul cobalto HIGHLINE */
+  --accent-hover: #1f2de0;
 
   --display: "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
   --text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -855,3 +857,44 @@ html:not(.js) .navbar-bg { opacity: 1; }
 @media (max-width: 520px) {
   .btn--big { width: 100%; justify-content: center; font-size: 16px; padding: 0 18px; }
 }
+
+/* ================= Acento: azul cobalto ================= */
+/* Se usa poco: acciones principales y detalles activos */
+.tone-light .btn--solid,
+.tone-dark .btn--solid,
+.nav__cta { background: var(--accent); color: var(--white); border-color: var(--accent); }
+.tone-light .btn--solid:hover,
+.tone-dark .btn--solid:hover,
+.nav__cta:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* Línea de luz del logo y detalles del hero */
+.brand__scan { box-shadow: 0 0 18px 4px rgba(43, 59, 255, .9), 0 0 70px 14px rgba(43, 59, 255, .45); }
+.brand__frame i { border-color: rgba(43, 59, 255, .9); }
+.hero__count b { color: var(--accent); filter: brightness(1.6); }
+.hero__line { background: var(--accent); width: 2px; }
+
+/* Franja: separadores */
+.marquee__row span::after { color: var(--accent); }
+
+/* Puntos abiertos de cada servicio */
+.sw__bar, .tone-light .acc .sw__bar { background: var(--accent); height: 2px; }
+.acc li.is-open button::after { color: var(--accent); filter: brightness(1.5); }
+.tone-light .acc li.is-open button::after { filter: none; }
+
+/* Dibujos */
+.tag--warn { background: var(--accent); color: var(--white); }
+.chart__bars i:nth-child(6) { background: var(--accent); }
+.playhead i, .playhead i::before { background: var(--accent); box-shadow: 0 0 12px rgba(43, 59, 255, .8); }
+.lane--v span:nth-child(2) { background: var(--accent); }
+.kin span:nth-child(3) { background: var(--accent); color: var(--white); }
+.s3-cta { background: var(--accent); color: var(--white); }
+.stories b { background: var(--white); }
+.bp__btn, .mini__btn { background: var(--accent); opacity: 1; }
+.log span::before { background-color: var(--accent); }
+
+/* Proceso: números */
+.steps li::before { color: var(--accent); }
+.steps { border-top-color: var(--black); }
+
+/* Contacto */
+.person .icon { color: var(--accent); }
