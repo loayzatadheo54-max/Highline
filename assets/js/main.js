@@ -10,6 +10,8 @@ const CONFIG = {
   },
   whatsappPrincipal: "matheo",
   calendly: "https://calendly.com/highline-bo/cotizacion-highline",
+  // Video dentro del logo del inicio (ej. "assets/video/reel.mp4"). Vacío = video generado en código.
+  heroVideo: "",
   social: {
     instagram: "https://instagram.com/",
     tiktok: "https://tiktok.com/",
@@ -85,7 +87,7 @@ function start() {
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
-  initBrand(hasGsap);
+  initHero(hasGsap);
   if (!hasGsap || reduceMotion) {
     initWebSteps();
     staticStates();
@@ -114,132 +116,327 @@ function playInView(el, anims) {
   });
 }
 
-/* ---- Logo: render de entrada + paso al menú con el scroll ---- */
-function initBrand(hasGsap) {
-  const brand = $(".brand");
-  const word = $(".brand__word", brand);
-  const tag = $(".brand__tag", brand);
+/* ================= Intro: cuerda + video dentro del logo ================= */
+function initHero(hasGsap) {
+  const hero = $(".hero");
+  const stage = $(".hero__stage", hero);
+  const mask = $(".hero__mask", stage);
+  const word = $(".hero__word", stage);
+  const letters = $$("span", word);
+  const ropeLine = $(".rope__line", stage);
+  const ropeGlow = $(".rope__glow", stage);
+  const tag = $(".hero__tag", stage);
+  const caption = $(".hero__caption", stage);
+  const fade = $(".hero__fade", stage);
+  const foot = $(".hero__foot", stage);
+  const hint = $(".hero__hint", stage);
   const nav = $(".nav");
   const bar = $(".navbar-bg");
-  const hero = $(".hero");
-  const heroFoot = $(".hero__foot");
+  const setNav = (on) => { nav.classList.toggle("is-on", on); bar.classList.toggle("is-on", on); };
 
-  const navH = () => nav.offsetHeight;
-  const pad = () => parseFloat(getComputedStyle(nav).paddingLeft);
-  const targetW = () => (window.innerWidth < 760 ? 118 : 150);
-  const startPos = () => ({
-    x: (window.innerWidth - brand.offsetWidth) / 2,
-    y: (window.innerHeight - brand.offsetHeight) / 2,
-  });
-  const endPos = () => {
-    const s = targetW() / word.offsetWidth;
-    return { x: pad(), y: (navH() - word.offsetHeight * s) / 2, s };
+  hint.textContent = finePointer ? "Pasa el cursor por la cuerda" : "Toca la cuerda";
+
+  /* ---------- Video dentro de las letras ---------- */
+  const video = initHeroVideo(stage);
+
+  /* ---------- Física de la cuerda ---------- */
+  const N = 48;
+  let W = 0, H = 0, ropeY = 0, seg = 0;
+  let pts = [];
+  let letterBox = []; // centro x y peso de cada letra
+  const drop = letters.map(() => ({ y: 0 }));
+  let straighten = 0; // 0 = física libre, 1 = letras derechas (durante el zoom)
+
+  function layout() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    ropeY = Math.round(H * (W < 760 ? 0.56 : 0.6));
+    stage.style.setProperty("--rope-y", ropeY + "px");
+    const x0 = -W * 0.04, x1 = W * 1.04;
+    seg = (x1 - x0) / (N - 1);
+    pts = Array.from({ length: N }, (_, i) => {
+      const x = x0 + seg * i;
+      return { x, y: ropeY, px: x, py: ropeY, pin: i === 0 || i === N - 1 };
+    });
+    // medir letras en reposo
+    letters.forEach((l) => (l.style.transform = "none"));
+    const sr = stage.getBoundingClientRect();
+    letterBox = letters.map((l) => {
+      const r = l.getBoundingClientRect();
+      return { cx: r.left - sr.left + r.width / 2, w: r.width };
+    });
+  }
+
+  const ropeAt = (x) => {
+    const f = (x - pts[0].x) / seg;
+    const i = Math.max(0, Math.min(N - 2, Math.floor(f)));
+    const t = f - i;
+    const a = pts[i], b = pts[i + 1];
+    return { y: a.y + (b.y - a.y) * t, ang: Math.atan2(b.y - a.y, b.x - a.x) };
   };
 
-  if (!hasGsap) {
-    const e = endPos();
-    brand.style.transform = `translate(${e.x}px, ${e.y}px) scale(${e.s})`;
-    tag.style.opacity = 0;
-    [nav, bar].forEach((el) => el.classList.add("is-on"));
-    brand.classList.add("is-ready");
-    $(".hero__count").style.display = "none";
+  function kick(x, strength, radius = 120) {
+    pts.forEach((p) => {
+      if (p.pin) return;
+      const d = Math.abs(p.x - x);
+      if (d < radius) p.py -= strength * (1 - d / radius);
+    });
+  }
+
+  function step() {
+    const g = 0.12;
+    pts.forEach((p, i) => {
+      if (p.pin) return;
+      // peso extra donde hay letras apoyadas
+      let extra = 0;
+      letterBox.forEach((b, k) => {
+        if (drop[k].y > -2 && Math.abs(p.x - b.cx) < b.w / 2) extra += 0.06;
+      });
+      const vy = (p.y - p.py) * 0.985;
+      p.py = p.y;
+      p.y += vy + g + extra + (ropeY - p.y) * 0.012; // tensión: vuelve a su línea
+    });
+    for (let k = 0; k < 20; k++) {
+      for (let i = 0; i < N - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const diff = (d - seg * 0.99) / d;
+        const ox = dx * diff * 0.5, oy = dy * diff * 0.5;
+        if (!a.pin) { a.x += ox; a.y += oy; }
+        if (!b.pin) { b.x -= ox; b.y -= oy; }
+      }
+    }
+  }
+
+  function draw() {
+    let d = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < N - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      d += ` Q ${pts[i].x} ${pts[i].y} ${mx} ${my}`;
+    }
+    d += ` L ${pts[N - 1].x} ${pts[N - 1].y}`;
+    ropeLine.setAttribute("d", d);
+    ropeGlow.setAttribute("d", d);
+
+    const k = 1 - straighten;
+    letters.forEach((l, i) => {
+      const b = letterBox[i];
+      const r = ropeAt(b.cx);
+      const dy = (r.y - ropeY) * k + drop[i].y;
+      const ang = r.ang * k * 0.6 * (180 / Math.PI);
+      l.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0) rotate(${ang.toFixed(2)}deg)`;
+    });
+  }
+
+  /* Interacción: el cursor o el dedo empujan la cuerda */
+  let last = null;
+  stage.addEventListener("pointermove", (e) => {
+    const r = stage.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (last && straighten < 0.05) {
+      const vy = y - last.y;
+      const ry = ropeAt(x).y;
+      if (Math.abs(y - ry) < 70) {
+        pts.forEach((p) => {
+          if (p.pin) return;
+          const d = Math.abs(p.x - x);
+          if (d < 110) p.py -= Math.max(-14, Math.min(14, vy)) * 0.45 * (1 - d / 110);
+        });
+      }
+    }
+    last = { x, y };
+  });
+  stage.addEventListener("pointerleave", () => (last = null));
+  stage.addEventListener("pointerdown", (e) => {
+    const r = stage.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    if (Math.abs(y - ropeAt(x).y) < 90) kick(x, -22, 160);
+  });
+
+  layout();
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { layout(); if (hasGsap) ScrollTrigger.refresh(); }, 150);
+  });
+
+  /* Bucle: solo corre mientras el inicio está en pantalla */
+  let running = false, raf = 0;
+  const loop = () => { step(); draw(); raf = requestAnimationFrame(loop); };
+  const run = (on) => {
+    if (on && !running) { running = true; raf = requestAnimationFrame(loop); video.play(); }
+    if (!on && running) { running = false; cancelAnimationFrame(raf); video.pause(); }
+  };
+
+  if (reduceMotion || !hasGsap) {
+    // estado quieto: cuerda recta, letras apoyadas, un cuadro del video
+    for (let i = 0; i < 200; i++) step();
+    draw();
+    video.still();
+    setNav(true);
     return;
   }
 
-  gsap.set(brand, { x: () => startPos().x, y: () => startPos().y, scale: 1 });
+  new IntersectionObserver((en) => run(en[0].isIntersecting)).observe(hero);
+  run(true);
 
+  /* Entrada: las letras caen sobre la cuerda */
+  const order = [0, 7, 3, 5, 1, 6, 2, 4];
+  letters.forEach((_, i) => (drop[i].y = -H * 1.1 - Math.random() * 200));
+  gsap.set([tag, foot], { autoAlpha: 0 });
+  const intro = gsap.timeline({ delay: 0.3 });
+  order.forEach((i, n) => {
+    intro.to(drop[i], {
+      y: 0, duration: 0.55, ease: "power2.in",
+      onComplete: () => kick(letterBox[i].cx, -16, 140),
+    }, n * 0.11);
+  });
+  intro.to(tag, { autoAlpha: 1, duration: 0.8 }, "+=0.2")
+    .to(foot, { autoAlpha: 1, duration: 0.8 }, "<0.2");
+
+  /* Scroll: la cámara entra por la "I" y el video llena la pantalla */
+  const zoomOrigin = () => {
+    const b = letterBox[1];
+    const wordRect = word.getBoundingClientRect();
+    const sr = stage.getBoundingClientRect();
+    return `${b.cx}px ${wordRect.top - sr.top + wordRect.height * 0.5}px`;
+  };
+  const st = { v: 0 };
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
       trigger: hero,
       start: "top top",
-      end: () => `+=${window.innerHeight * 0.85}`,
-      scrub: reduceMotion ? true : 0.6,
+      end: () => `+=${window.innerHeight * 2.2}`,
+      pin: true,
+      scrub: 0.5,
+      anticipatePin: 1,
       invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const on = self.progress > 0.92;
-        nav.classList.toggle("is-on", on);
-        bar.classList.toggle("is-on", on);
-      },
+      onUpdate: (self) => setNav(self.progress > 0.8),
+      onLeave: () => setNav(true),
+      onEnterBack: () => setNav(false),
     },
   });
-  tl.fromTo(
-    brand,
-    { x: () => startPos().x, y: () => startPos().y, scale: 1 },
-    { x: () => endPos().x, y: () => endPos().y, scale: () => endPos().s, ease: "power2.inOut" },
-    0
-  )
-    .fromTo(tag, { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0)
-    .fromTo(heroFoot, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.2, immediateRender: false }, 0);
+  tl.to(st, { v: 1, duration: 0.08, onUpdate: () => (straighten = st.v) }, 0)
+    .to([ropeLine, ropeGlow, tag, foot], { autoAlpha: 0, duration: 0.08 }, 0)
+    .fromTo(mask, { scale: 1, transformOrigin: zoomOrigin }, { scale: 110, transformOrigin: zoomOrigin, duration: 0.42, ease: "power3.in" }, 0.06)
+    .to(mask, { autoAlpha: 0, duration: 0.04 }, 0.44)
+    .fromTo(caption, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.14 }, 0.5)
+    .to(caption, { autoAlpha: 0, y: -30, duration: 0.1 }, 0.78)
+    .to(fade, { opacity: 1, duration: 0.14 }, 0.84)
+    .set({}, {}, 1);
+}
 
-  const ready = document.fonts && document.fonts.ready
-    ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))])
-    : Promise.resolve();
+/* Video del inicio: usa CONFIG.heroVideo si existe; si no, uno generado en código */
+function initHeroVideo(stage) {
+  const canvas = $(".hero__video", stage);
+  if (CONFIG.heroVideo) {
+    const v = document.createElement("video");
+    Object.assign(v, { src: CONFIG.heroVideo, muted: true, loop: true, playsInline: true, autoplay: !reduceMotion });
+    v.className = "hero__video";
+    v.setAttribute("aria-hidden", "true");
+    canvas.replaceWith(v);
+    return { play: () => v.play().catch(() => {}), pause: () => v.pause(), still: () => v.pause() };
+  }
 
-  ready.then(() => {
-    ScrollTrigger.refresh();
-    if (reduceMotion) {
-      $(".hero__count").style.display = "none";
-      brand.classList.add("is-ready");
-      return;
+  const ctx = canvas.getContext("2d");
+  const W = 640, H = 360;
+  canvas.width = W; canvas.height = H;
+  const BLUE = "#2b3bff";
+
+  // grano de película
+  const grain = Array.from({ length: 4 }, () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const img = g.createImageData(128, 128);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 40;
     }
-    renderIntro(brand, word, tag);
-    if (finePointer) initTilt(hero, word);
+    g.putImageData(img, 0, 0);
+    return c;
   });
-}
 
-function renderIntro(brand, word, tag) {
-  const ghost = $(".brand__ghost", word);
-  const ghostLetters = $$("span", ghost);
-  const scan = $(".brand__scan", word);
-  const frame = $$(".brand__frame i", brand);
-  const tagLetters = $$("span:not(.gap)", tag);
-  const count = $(".hero__count");
-  const countNum = $("b", count);
-  const line = $(".hero__line");
-  const footText = $(".hero__foot p");
+  const scenes = [
+    // luces en movimiento
+    (t) => {
+      ctx.fillStyle = "#070a2e"; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (let k = 0; k < 16; k++) {
+        const y = (k * 53) % H + Math.sin(t * 2 + k) * 6;
+        const x = ((t * (500 + k * 40) + k * 173) % (W + 400)) - 200;
+        const grd = ctx.createLinearGradient(x - 220, 0, x, 0);
+        grd.addColorStop(0, "rgba(0,0,0,0)");
+        grd.addColorStop(1, k % 3 ? BLUE : "#ffffff");
+        ctx.fillStyle = grd;
+        ctx.fillRect(x - 220, y, 220, 4 + (k % 4) * 4);
+      }
+      ctx.globalCompositeOperation = "source-over";
+    },
+    // aurora
+    (t) => {
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      [[BLUE, 0.7, 260], ["#ffffff", 1.1, 140], ["#6d78ff", 0.5, 220]].forEach(([c, s, r], i) => {
+        const x = W / 2 + Math.cos(t * s + i * 2) * W * 0.32;
+        const y = H / 2 + Math.sin(t * s * 1.3 + i) * H * 0.3;
+        const grd = ctx.createRadialGradient(x, y, 0, x, y, r);
+        grd.addColorStop(0, c); grd.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+      });
+      ctx.globalCompositeOperation = "source-over";
+    },
+    // ondas de sonido
+    (t) => {
+      ctx.fillStyle = BLUE; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#ffffff";
+      for (let i = 0; i < 8; i++) {
+        const r = (t * 220 + i * 70) % 560;
+        ctx.globalAlpha = 1 - r / 560;
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.55, r, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    },
+    // muro de contenido
+    (t) => {
+      ctx.fillStyle = "#0d0d0f"; ctx.fillRect(0, 0, W, H);
+      const cols = 8, rows = 4, gw = W / cols, gh = H / rows;
+      const pal = ["#ffffff", BLUE, "#2c2c2e", "#8e8e93", BLUE];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const n = Math.floor(t * 6 + r * 3 + c * 7) ;
+        ctx.fillStyle = pal[(n * 7 + c + r) % pal.length];
+        const off = ((t * 60) % gw);
+        ctx.fillRect(c * gw + 4 - off, r * gh + 4, gw - 8, gh - 8);
+        ctx.fillRect(c * gw + 4 - off + W, r * gh + 4, gw - 8, gh - 8);
+      }
+    },
+  ];
 
-  gsap.set(word, { "--p": 0 });
-  gsap.set(tagLetters, { opacity: 0 });
-  gsap.set([footText, line], { opacity: 0 });
-  brand.classList.add("is-ready");
-
-  const counter = { v: 0 };
-  const tl = gsap.timeline({ delay: 0.15 });
-
-  tl.fromTo(frame, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: 0.5, stagger: 0.06, ease: "power3.out" }, 0)
-    .to(scan, { opacity: 1, scaleX: 1, duration: 0.7, ease: "power3.out" }, 0.1)
-    .set(ghost, { opacity: 1 }, 0.3)
-    .from(ghostLetters, { yPercent: 30, opacity: 0, duration: 0.5, stagger: 0.05, ease: "power3.out" }, 0.3)
-    .to(word, { "--p": 1, duration: 1.25, ease: "power2.inOut" }, 0.95)
-    .to(counter, {
-      v: 100, duration: 2, ease: "power1.inOut",
-      onUpdate: () => (countNum.textContent = Math.round(counter.v)),
-    }, 0.1)
-    .to(scan, { opacity: 0, scaleX: 1.15, duration: 0.45, ease: "power2.in" }, 2.15)
-    .to(ghost, { opacity: 0, duration: 0.4 }, 2.2)
-    .to(tagLetters, {
-      opacity: 1, duration: 0.35, ease: "steps(3)",
-      stagger: { each: 0.035, from: "random" },
-    }, 2.0)
-    .to(frame, { opacity: 0, duration: 0.5 }, 2.6)
-    .to(count, { opacity: 0, duration: 0.4 }, 2.6)
-    .to([footText, line], { opacity: 1, duration: 0.6 }, 2.6);
-}
-
-function initTilt(hero, word) {
-  const rx = gsap.quickTo(word, "rotationX", { duration: 0.8, ease: "power3.out" });
-  const ry = gsap.quickTo(word, "rotationY", { duration: 0.8, ease: "power3.out" });
-  hero.addEventListener("pointermove", (e) => {
-    if (window.scrollY > 40) return;
-    const nx = e.clientX / window.innerWidth - 0.5;
-    const ny = e.clientY / window.innerHeight - 0.5;
-    ry(nx * 14);
-    rx(-ny * 10);
-  });
-  const reset = () => { rx(0); ry(0); };
-  hero.addEventListener("pointerleave", reset);
-  window.addEventListener("scroll", () => { if (window.scrollY > 40) reset(); }, { passive: true });
+  const CUT = 1.5;
+  let t0 = performance.now(), raf = 0, playing = false, lastScene = -1;
+  function frame(now) {
+    const t = Math.max(0, (now - t0) / 1000);
+    const idx = Math.floor(t / CUT) % scenes.length;
+    const lt = t % CUT;
+    ctx.save();
+    // movimiento de cámara lento
+    const z = 1 + lt * 0.04;
+    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
+    scenes[idx](t);
+    ctx.restore();
+    if (idx !== lastScene) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(0, 0, W, H); lastScene = idx; }
+    const gimg = grain[Math.floor(t * 24) % grain.length];
+    for (let x = 0; x < W; x += 128) for (let y = 0; y < H; y += 128) ctx.drawImage(gimg, x, y);
+    if (playing) raf = requestAnimationFrame(frame);
+  }
+  return {
+    play: () => { if (!playing) { playing = true; raf = requestAnimationFrame(frame); } },
+    pause: () => { playing = false; cancelAnimationFrame(raf); },
+    still: () => frame(t0 + 400),
+  };
 }
 
 /* ---- Franja de texto ---- */

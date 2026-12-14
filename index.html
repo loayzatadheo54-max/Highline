@@ -19,21 +19,9 @@
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
 
-  <!-- El logo vive fijo: empieza gigante en el centro y se encoge hasta el menú al hacer scroll -->
-  <a class="brand" href="#top" aria-label="HIGHLINE, volver al inicio">
-    <span class="brand__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <span class="brand__word" aria-hidden="true">
-      <span class="brand__ghost"><span>H</span><span>I</span><span>G</span><span>H</span><span>L</span><span>I</span><span>N</span><span>E</span></span>
-      <span class="brand__fill">HIGHLINE</span>
-      <span class="brand__scan"></span>
-    </span>
-    <span class="brand__tag" aria-hidden="true">
-      <span>E</span><span>M</span><span>P</span><span>R</span><span>E</span><span>S</span><span>A</span><span class="gap"></span><span>D</span><span>E</span><span class="gap"></span><span>S</span><span>O</span><span>L</span><span>U</span><span>C</span><span>I</span><span>O</span><span>N</span><span>E</span><span>S</span><span class="gap"></span><span>D</span><span>I</span><span>G</span><span>I</span><span>T</span><span>A</span><span>L</span><span>E</span><span>S</span>
-    </span>
-  </a>
-
   <div class="navbar-bg" aria-hidden="true"></div>
   <header class="nav" aria-label="Principal">
+    <a class="nav__brand" href="#top" aria-label="HIGHLINE, volver al inicio">HIGHLINE</a>
     <nav class="nav__links">
       <a href="#servicios">Servicios</a>
       <a href="#proceso">Cómo trabajamos</a>
@@ -48,10 +36,21 @@
   <main id="main">
     <section class="hero tone-dark" id="top" aria-label="Inicio">
       <h1 class="sr-only">HIGHLINE, empresa de soluciones digitales en La Paz, Bolivia</h1>
-      <div class="hero__foot wrap">
-        <p>Páginas web, contenido y plantillas<br>para negocios en Bolivia.</p>
-        <span class="hero__count" aria-hidden="true">Renderizando <b>0</b>%</span>
-        <span class="hero__line" aria-hidden="true"></span>
+      <div class="hero__stage">
+        <!-- Video que se ve dentro de las letras. Para usar un video real, pon su ruta en CONFIG.heroVideo (main.js) -->
+        <canvas class="hero__video" aria-hidden="true"></canvas>
+        <div class="hero__mask" aria-hidden="true">
+          <div class="hero__word"><span>H</span><span>I</span><span>G</span><span>H</span><span>L</span><span>I</span><span>N</span><span>E</span></div>
+        </div>
+        <svg class="hero__rope" aria-hidden="true"><path class="rope__glow"/><path class="rope__line"/></svg>
+        <p class="hero__tag" aria-hidden="true">Empresa de soluciones digitales</p>
+        <p class="hero__caption" aria-hidden="true">Webs, videos y plantillas<br>que se notan.</p>
+        <div class="hero__fade" aria-hidden="true"></div>
+        <div class="hero__foot wrap">
+          <p>Páginas web, contenido y plantillas<br>para negocios en Bolivia.</p>
+          <span class="hero__hint" aria-hidden="true"></span>
+          <span class="hero__line" aria-hidden="true"></span>
+        </div>
       </div>
     </section>
 
