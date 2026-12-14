@@ -189,9 +189,7 @@ html:not(.js) .navbar-bg { opacity: 1; }
   height: 100vh; height: 100svh;
   min-height: 520px;
 }
-/* Con JS el hero es más largo para que el logo baje con calma */
-.js .hero { height: 175vh; }
-.js .hero__foot { position: fixed; z-index: 1; }
+
 .hero__foot {
   position: absolute; left: 0; right: 0; bottom: 0;
   display: flex; justify-content: space-between; align-items: flex-end;
@@ -770,7 +768,6 @@ html:not(.js) .navbar-bg { opacity: 1; }
   transform-origin: left; transform: scaleX(var(--fill, 0));
 }
 .steps-web li.is-open .sw__bar { --fill: 1; }
-.is-pinned .steps-web li.is-open .sw__bar { --fill: var(--prog, 1); }
 .sw__panel {
   display: grid; grid-template-rows: 0fr;
   transition: grid-template-rows .5s var(--ease);
@@ -816,8 +813,11 @@ html:not(.js) .navbar-bg { opacity: 1; }
 .visual--web[data-step="2"] .log { opacity: 1; transform: none; }
 .anim .visual--web.is-in[data-step="2"] .chip--b, .visual--web[data-step="2"] .chip--b { transform: scale(1.12); }
 @media (max-width: 900px) { .log { left: 2%; } }
-/* Sección fija mientras se recorren los 3 puntos */
-#web.is-pinned { min-height: 100vh; padding: 88px 0 32px; }
-#web.is-pinned .service__title { font-size: clamp(64px, 6vw, 100px); }
-#web.is-pinned .service__lead { margin-top: 20px; }
-#web.is-pinned .service__list { margin: 20px 0 28px; }
+/* Páginas web: sección más amplia para que no se pase rápido */
+#web { min-height: 125vh; padding: clamp(120px, 14vw, 220px) 0; }
+#web .service__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+@media (max-width: 900px) {
+  #web { min-height: 0; padding: 112px 0; }
+  #web .service__grid { grid-template-columns: 1fr; }
+}
+.steps-web li:not(.is-open) button:hover { color: var(--white); }

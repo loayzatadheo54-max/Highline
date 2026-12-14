@@ -80,12 +80,12 @@ function start() {
 
   initBrand(hasGsap);
   if (!hasGsap || reduceMotion) {
-    initWebSteps(false);
+    initWebSteps();
     staticStates();
     return;
   }
   initMarquee();
-  initWebSteps(true);
+  initWebSteps();
   initWebLoop();
   initStudioLoop();
   initSheetLoop();
@@ -146,7 +146,7 @@ function initBrand(hasGsap) {
     scrollTrigger: {
       trigger: hero,
       start: "top top",
-      end: () => `+=${window.innerHeight * 1.3}`,
+      end: () => `+=${window.innerHeight * 0.85}`,
       scrub: reduceMotion ? true : 0.6,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
@@ -253,16 +253,13 @@ function initMarquee() {
   });
 }
 
-/* ---- Web: 3 puntos con detalle ----
-   En computadora la sección queda fija y los puntos se abren al bajar.
-   En celular (o sin animación) se abren tocándolos. */
-function initWebSteps(canPin) {
+/* ---- Web: 3 puntos con detalle que se abren al tocarlos ---- */
+function initWebSteps() {
   const section = $("#web");
   const list = $(".steps-web", section);
   if (!list) return;
   const items = $$("li", list);
   const visual = $(".visual--web", section);
-  let pinST = null;
 
   const setStep = (i) => {
     items.forEach((li, j) => {
@@ -275,40 +272,8 @@ function initWebSteps(canPin) {
 
   items.forEach((li, i) => {
     $("button", li).addEventListener("click", () => {
-      if (pinST) {
-        const y = pinST.start + ((i + 0.15) / items.length) * (pinST.end - pinST.start);
-        window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
-      } else {
-        setStep(li.classList.contains("is-open") ? -1 : i);
-      }
+      setStep(li.classList.contains("is-open") ? -1 : i);
     });
-  });
-
-  if (!canPin) return;
-  const mm = gsap.matchMedia();
-  mm.add("(min-width: 901px)", () => {
-    section.classList.add("is-pinned");
-    let current = 0;
-    setStep(0);
-    pinST = ScrollTrigger.create({
-      trigger: section,
-      start: "top top",
-      end: () => `+=${window.innerHeight * 2}`,
-      pin: true,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        const raw = self.progress * items.length;
-        const i = Math.min(items.length - 1, Math.floor(raw));
-        list.style.setProperty("--prog", Math.min(1, raw - i).toFixed(3));
-        if (i !== current) { current = i; setStep(i); }
-      },
-    });
-    return () => {
-      section.classList.remove("is-pinned");
-      pinST = null;
-      setStep(0);
-    };
   });
 }
 
