@@ -14,7 +14,15 @@
   <link rel="preload" href="assets/fonts/bebas-neue-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // al recargar, siempre volvemos al inicio para ver la intro
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    window.scrollTo(0, 0);
+    window.addEventListener("beforeunload", function () { window.scrollTo(0, 0); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) window.scrollTo(0, 0); });
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
