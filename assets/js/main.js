@@ -280,27 +280,36 @@ function initHero(hasGsap) {
   gsap.set(dot, { scale: 0, transformOrigin: "50% 50%" });
   gsap.set(ring, { opacity: 0, transformOrigin: "50% 50%" });
 
-  // medimos sin transformación: el pie del logo queda justo sobre la cumbre
+  const world = $(".hero__world", stage);
+  const fade = $(".hero__fade", stage);
+
+  // medimos sin transformaciones: el pie del logo queda justo sobre la cumbre
+  let tgt = null;
   const measure = () => {
-    const prev = word.style.transform;
+    const pw = world.style.transform, pb = word.style.transform;
+    world.style.transform = "none";
     word.style.transform = "none";
     const s = dot.getBoundingClientRect();
     const b = word.getBoundingClientRect();
-    word.style.transform = prev;
-    const w = window.innerWidth < 760 ? 130 : 210;
-    return {
-      x: s.left + s.width / 2 - (b.left + b.width / 2),
-      y: s.top + s.height / 2 - 12 - b.bottom,
-      s: w / b.width,
-    };
+    const w0 = world.getBoundingClientRect();
+    world.style.transform = pw;
+    word.style.transform = pb;
+    const cx = s.left + s.width / 2, cy = s.top + s.height / 2;
+    const wide = window.innerWidth < 760 ? 130 : 210;
+    return (tgt = {
+      x: cx - (b.left + b.width / 2),
+      y: cy - 12 - b.bottom,
+      s: wide / b.width,
+      // origen del zoom: la cumbre, en coordenadas del "mundo"
+      ox: cx - w0.left,
+      oy: cy - w0.top,
+    });
   };
-  let tgt = null;
-  const target = () => tgt || (tgt = measure());
+  const target = () => tgt || measure();
   gsap.set(word, { transformOrigin: "50% 100%" });
   const alt = { v: 3640 };
-  let landed = false;
 
-  /* ---------- Secuencia: montaña, logo grande, sube a la cima ---------- */
+  /* ---------- Entrada: montaña y logo en grande ---------- */
   const intro = gsap.timeline({ delay: 0.25, defaults: { ease: "power2.inOut" } });
   intro.to(m.stars, { autoAlpha: 1, duration: 2 }, 0)
     .to(m.farPaths, { strokeDashoffset: 0, duration: 2.2, stagger: 0.2 }, 0)
@@ -313,30 +322,14 @@ function initHero(hasGsap) {
     .to(dot, { scale: 1, duration: 0.6, ease: "back.out(2)" }, 2.0)
     .fromTo(tick, { scaleY: 0, transformOrigin: "50% 100%" }, { autoAlpha: 1, scaleY: 1, duration: 0.6, ease: "power3.out" }, 2.1)
     .fromTo(label, { x: -8 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "power3.out" }, 2.2)
-    // 1) aparece en grande
     .to(letters, { yPercent: 0, duration: 1.1, stagger: 0.06, ease: "expo.out" }, 1.4)
     .fromTo(tag, { letterSpacing: () => parseFloat(getComputedStyle(tag).letterSpacing) * 1.6 + "px" }, { autoAlpha: 1, letterSpacing: () => getComputedStyle(tag).letterSpacing, duration: 1.4, ease: "power3.out", clearProps: "letterSpacing" }, 2.0)
-    // 2) mini animación: las letras "respiran" una ola
+    // mini animación: las letras hacen una ola
     .to(letters, { yPercent: -7, duration: 0.32, stagger: 0.05, ease: "power2.out", yoyo: true, repeat: 1 }, 3.0)
-    // 3) sube a la cima
-    .to(tag, { autoAlpha: 0, y: 10, duration: 0.5 }, 3.9)
-    .to([label, tick], { autoAlpha: 0, duration: 0.4 }, 3.9)
-    .to(word, { x: () => target().x, y: () => target().y, scale: () => target().s, duration: 1.7, ease: "power3.inOut" }, 4.0)
-    .to(alt, { v: 6438, duration: 1.7, ease: "power3.inOut", onUpdate: () => (altNum.textContent = fmt(alt.v)) }, 4.0)
-    .add(() => { landed = true; }, 5.7)
-    .fromTo(ring, { scale: 1, opacity: 0.9 }, { scale: 9, opacity: 0, duration: 1.2, ease: "power2.out" }, 5.7)
-    // 4) queda listo para bajar
-    .set(tag, { y: 0 }, 5.8)
-    .to([tag, foot], { autoAlpha: 1, duration: 1, stagger: 0.15 }, 5.9);
+    .to(foot, { autoAlpha: 1, duration: 1 }, 3.2);
 
-  gsap.timeline({ repeat: -1, repeatDelay: 2.6, delay: 8 })
+  gsap.timeline({ repeat: -1, repeatDelay: 2.6, delay: 4 })
     .fromTo(ring, { scale: 1, opacity: 0.7 }, { scale: 6, opacity: 0, duration: 2.2, ease: "power2.out" });
-
-  // si cambia el tamaño de la pantalla, el logo vuelve a la cumbre
-  window.addEventListener("resize", () => {
-    tgt = null;
-    if (landed) gsap.set(word, { x: target().x, y: target().y, scale: target().s });
-  });
 
   /* ---------- Profundidad con el mouse (el logo va con la montaña) ---------- */
   if (finePointer) {
@@ -344,23 +337,59 @@ function initHero(hasGsap) {
     const farX = q(m.far, "x"), mtnX = q(m.all, "x"), cityX = q(city, "x");
     const cityY = q(city, "y"), mtnY = q(m.all, "y");
     const brandX = q(brand, "x"), brandY = q(brand, "y");
+    const calm = () => { farX(0); mtnX(0); mtnY(0); brandX(0); brandY(0); cityX(0); cityY(0); };
     stage.addEventListener("pointermove", (e) => {
-      if (window.scrollY > 20) return;
+      if (window.scrollY > 20) return calm();
       const nx = e.clientX / window.innerWidth - 0.5;
       const ny = e.clientY / window.innerHeight - 0.5;
       farX(nx * -6); mtnX(nx * -14); mtnY(ny * -6);
       brandX(nx * -14); brandY(ny * -6);
       cityX(nx * -36); cityY(ny * -10);
     });
+    window.addEventListener("scroll", () => { if (window.scrollY > 20) calm(); }, { passive: true });
   }
 
-  /* ---------- Scroll: todo baja junto, sin trabas ---------- */
-  ScrollTrigger.create({
-    trigger: hero,
-    start: "bottom top+=72",
-    onEnter: () => setNav(true),
-    onLeaveBack: () => setNav(false),
+  /* ---------- Scroll: sube a la cima, zoom a la montaña y entra a la página ---------- */
+  ScrollTrigger.addEventListener("refreshInit", () => {
+    gsap.set(world, { clearProps: "transform" });
+    tgt = null;
   });
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: {
+      trigger: hero,
+      start: "top top",
+      end: () => `+=${window.innerHeight * 2.2}`,
+      pin: true,
+      scrub: 0.8,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onLeave: () => setNav(true),
+      onEnterBack: () => setNav(false),
+      onRefresh: () => measure(),
+    },
+  });
+  // 1) HIGHLINE sube a la cumbre
+  tl.add(() => intro.progress() < 1 && intro.progress(1), 0)
+    .to([tag, foot, label, tick], { autoAlpha: 0, duration: 0.08 }, 0)
+    .to(word, { x: () => target().x, y: () => target().y, scale: () => target().s, duration: 0.35, ease: "power2.inOut" }, 0)
+    .to(alt, { v: 6438, duration: 0.35, ease: "power2.inOut", onUpdate: () => (altNum.textContent = fmt(alt.v)) }, 0)
+    // 2) llega: pulso en la cumbre
+    .fromTo(ring, { scale: 1, opacity: 0.9 }, { scale: 8, opacity: 0, duration: 0.1 }, 0.35)
+    // 3) zoom hacia la montaña: la cámara se mete en la nieve
+    .fromTo(world, { scale: 1, x: 0, y: 0 }, {
+      scale: 16,
+      // la cumbre viaja al centro de la pantalla mientras nos acercamos
+      x: () => window.innerWidth / 2 - target().ox,
+      y: () => window.innerHeight * 0.45 - target().oy,
+      transformOrigin: () => `${target().ox}px ${target().oy}px`,
+      duration: 0.58, ease: "power2.in",
+    }, 0.42)
+    .to(city, { yPercent: 80, duration: 0.3, ease: "power2.in" }, 0.45)
+    .to(m.stars, { autoAlpha: 0, duration: 0.2 }, 0.5)
+    .to(meta, { autoAlpha: 0, duration: 0.15 }, 0.5)
+    // la nieve se vuelve el blanco de la siguiente sección
+    .fromTo(fade, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.in" }, 0.8);
 }
 
 /* ---- Franja de texto ---- */

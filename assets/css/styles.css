@@ -1026,3 +1026,6 @@ html:not(.js) .navbar-bg { opacity: 1; }
 .mtn__body { fill: var(--black); stroke: none; }
 .mtn__crevasses path { stroke: rgba(255, 255, 255, .2); }
 .hero__tag { white-space: nowrap; }
+/* v13: zoom a la cumbre */
+.hero__world { position: absolute; inset: 0; will-change: transform; }
+.hero__fade { background: var(--white); }
