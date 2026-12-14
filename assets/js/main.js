@@ -253,26 +253,25 @@ function initMarquee() {
   });
 }
 
-/* ---- Web: 3 puntos con detalle que se abren al tocarlos ---- */
+/* ---- Servicios: puntos con detalle que se abren al tocarlos ---- */
 function initWebSteps() {
-  const section = $("#web");
-  const list = $(".steps-web", section);
-  if (!list) return;
-  const items = $$("li", list);
-  const visual = $(".visual--web", section);
+  $$(".acc").forEach((list) => {
+    const items = $$(":scope > li", list);
+    const visual = $(".visual", list.closest(".service"));
 
-  const setStep = (i) => {
-    items.forEach((li, j) => {
-      const open = j === i;
-      li.classList.toggle("is-open", open);
-      $("button", li).setAttribute("aria-expanded", open);
-    });
-    visual.dataset.step = i < 0 ? 0 : i;
-  };
+    const setStep = (i) => {
+      items.forEach((li, j) => {
+        const open = j === i;
+        li.classList.toggle("is-open", open);
+        $("button", li).setAttribute("aria-expanded", open);
+      });
+      if (visual) visual.dataset.step = i < 0 ? 0 : i;
+    };
 
-  items.forEach((li, i) => {
-    $("button", li).addEventListener("click", () => {
-      setStep(li.classList.contains("is-open") ? -1 : i);
+    items.forEach((li, i) => {
+      $("button", li).addEventListener("click", () => {
+        setStep(li.classList.contains("is-open") ? -1 : i);
+      });
     });
   });
 }

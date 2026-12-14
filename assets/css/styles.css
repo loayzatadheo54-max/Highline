@@ -744,8 +744,8 @@ html:not(.js) .navbar-bg { opacity: 1; }
 
 
 /* ================= v3: Páginas web con detalle ================= */
-.steps-web li { padding: 0; position: relative; }
-.steps-web button {
+.acc li { padding: 0; position: relative; }
+.acc button {
   all: unset; box-sizing: border-box;
   display: flex; width: 100%;
   padding: 16px 0;
@@ -754,26 +754,26 @@ html:not(.js) .navbar-bg { opacity: 1; }
   color: var(--paper-soft);
   transition: color .3s;
 }
-.steps-web button::after {
+.acc button::after {
   content: "+"; margin-left: auto; padding-left: 16px;
   font-size: 22px; line-height: 1; font-weight: 300;
   transition: transform .4s var(--ease);
 }
-.steps-web button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-.steps-web li.is-open button { color: var(--white); }
-.steps-web li.is-open button::after { transform: rotate(45deg); }
+.acc button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.acc li.is-open button { color: var(--white); }
+.acc li.is-open button::after { transform: rotate(45deg); }
 .sw__bar {
   position: absolute; left: 0; right: 0; top: -1px; height: 1px;
   background: var(--white);
   transform-origin: left; transform: scaleX(var(--fill, 0));
 }
-.steps-web li.is-open .sw__bar { --fill: 1; }
+.acc li.is-open .sw__bar { --fill: 1; }
 .sw__panel {
   display: grid; grid-template-rows: 0fr;
   transition: grid-template-rows .5s var(--ease);
 }
 .sw__panel > div { overflow: hidden; }
-.steps-web li.is-open .sw__panel { grid-template-rows: 1fr; }
+.acc li.is-open .sw__panel { grid-template-rows: 1fr; }
 .sw__panel p { padding: 0 0 20px; font-size: 16px; line-height: 1.6; color: var(--paper-soft); max-width: 34em; }
 .sw__panel b { color: var(--white); font-weight: 600; }
 
@@ -820,4 +820,12 @@ html:not(.js) .navbar-bg { opacity: 1; }
   #web { min-height: 0; padding: 112px 0; }
   #web .service__grid { grid-template-columns: 1fr; }
 }
-.steps-web li:not(.is-open) button:hover { color: var(--white); }
+.acc li:not(.is-open) button:hover { color: var(--white); }
+
+/* Acordeón sobre fondo blanco */
+.tone-light .acc button:focus-visible { outline-color: var(--black); }
+.tone-light .acc li.is-open button,
+.tone-light .acc li:not(.is-open) button:hover { color: var(--black); }
+.tone-light .acc .sw__bar { background: var(--black); }
+.tone-light .sw__panel p { color: var(--ink-soft); }
+.tone-light .acc button { color: var(--ink-soft); }
