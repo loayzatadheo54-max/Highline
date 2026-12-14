@@ -97,10 +97,19 @@
             <p class="service__kicker">Se vea</p>
             <h2 id="web-title" class="service__title">Páginas<br>web</h2>
             <p class="service__lead">Tu negocio con una página propia, rápida y lista para el celular. Nos encargamos también del dominio y de mantenerla al día cada mes.</p>
-            <ul class="service__list">
-              <li>Diseño y desarrollo a medida</li>
-              <li>Registro y gestión de tu dominio</li>
-              <li>Mantenimiento mensual: cambios, respaldos y actualizaciones</li>
+            <ul class="service__list steps-web">
+              <li class="is-open">
+                <button type="button" aria-expanded="true" aria-controls="web-1"><span>Diseño y desarrollo a medida</span><i class="sw__bar"></i></button>
+                <div class="sw__panel" id="web-1"><div><p>Diseñamos tu página desde cero con tu logo, tus colores, tus fotos y tus textos. Queda rápida en celular y computadora, con botón directo a tu WhatsApp, tu ubicación en el mapa y lista para que te encuentren en Google.</p></div></div>
+              </li>
+              <li>
+                <button type="button" aria-expanded="false" aria-controls="web-2"><span>Registro y gestión de tu dominio</span><i class="sw__bar"></i></button>
+                <div class="sw__panel" id="web-2"><div><p>Te ayudamos a elegir tu dirección en internet, como <b>tunegocio.com</b> o <b>tunegocio.com.bo</b>. La registramos a tu nombre, la conectamos a tu página y nos encargamos de renovarla a tiempo para que nunca deje de funcionar.</p></div></div>
+              </li>
+              <li>
+                <button type="button" aria-expanded="false" aria-controls="web-3"><span>Mantenimiento mensual</span><i class="sw__bar"></i></button>
+                <div class="sw__panel" id="web-3"><div><p>Cada mes hacemos los cambios que nos pidas: precios, fotos, promociones o secciones nuevas. Además sacamos respaldos y mantenemos todo actualizado y seguro, sin que tengas que preocuparte.</p></div></div>
+              </li>
             </ul>
             <a class="btn btn--solid" data-wa="web" href="#contacto">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
@@ -112,7 +121,7 @@
             <div class="browser">
               <div class="browser__bar">
                 <i></i><i></i><i></i>
-                <span class="browser__url">tunegocio.com.bo</span>
+                <span class="browser__url"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V8a3 3 0 0 0-6 0v2Z"/></svg><em>tunegocio.com.bo</em></span>
               </div>
               <div class="browser__page">
                 <div class="bp bp--nav"><b></b><span></span><span></span><span></span></div>
@@ -124,6 +133,12 @@
               <div class="mini__screen">
                 <b></b><span class="mini__h"></span><span class="mini__h mini__h--s"></span><span class="mini__btn"></span><span class="mini__card"></span><span class="mini__card"></span>
               </div>
+            </div>
+            <div class="log">
+              <b>Cambios de diciembre</b>
+              <span>Nuevos precios</span>
+              <span>Fotos de temporada</span>
+              <span>Respaldo semanal</span>
             </div>
             <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.6 19 5 3z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
             <div class="chip chip--a"><span class="dot"></span>Dominio activo</div>

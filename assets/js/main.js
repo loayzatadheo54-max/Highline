@@ -80,10 +80,12 @@ function start() {
 
   initBrand(hasGsap);
   if (!hasGsap || reduceMotion) {
+    initWebSteps(false);
     staticStates();
     return;
   }
   initMarquee();
+  initWebSteps(true);
   initWebLoop();
   initStudioLoop();
   initSheetLoop();
@@ -144,7 +146,7 @@ function initBrand(hasGsap) {
     scrollTrigger: {
       trigger: hero,
       start: "top top",
-      end: () => `+=${window.innerHeight * 0.85}`,
+      end: () => `+=${window.innerHeight * 1.3}`,
       scrub: reduceMotion ? true : 0.6,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
@@ -161,7 +163,7 @@ function initBrand(hasGsap) {
     0
   )
     .fromTo(tag, { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0)
-    .fromTo(heroFoot, { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 0);
+    .fromTo(heroFoot, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.2, immediateRender: false }, 0);
 
   const ready = document.fonts && document.fonts.ready
     ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))])
@@ -248,6 +250,65 @@ function initMarquee() {
         scrollTrigger: { trigger: marquee, start: "top bottom", end: "bottom top", scrub: 0.4 },
       }
     );
+  });
+}
+
+/* ---- Web: 3 puntos con detalle ----
+   En computadora la sección queda fija y los puntos se abren al bajar.
+   En celular (o sin animación) se abren tocándolos. */
+function initWebSteps(canPin) {
+  const section = $("#web");
+  const list = $(".steps-web", section);
+  if (!list) return;
+  const items = $$("li", list);
+  const visual = $(".visual--web", section);
+  let pinST = null;
+
+  const setStep = (i) => {
+    items.forEach((li, j) => {
+      const open = j === i;
+      li.classList.toggle("is-open", open);
+      $("button", li).setAttribute("aria-expanded", open);
+    });
+    visual.dataset.step = i < 0 ? 0 : i;
+  };
+
+  items.forEach((li, i) => {
+    $("button", li).addEventListener("click", () => {
+      if (pinST) {
+        const y = pinST.start + ((i + 0.15) / items.length) * (pinST.end - pinST.start);
+        window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+      } else {
+        setStep(li.classList.contains("is-open") ? -1 : i);
+      }
+    });
+  });
+
+  if (!canPin) return;
+  const mm = gsap.matchMedia();
+  mm.add("(min-width: 901px)", () => {
+    section.classList.add("is-pinned");
+    let current = 0;
+    setStep(0);
+    pinST = ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: () => `+=${window.innerHeight * 2}`,
+      pin: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        const raw = self.progress * items.length;
+        const i = Math.min(items.length - 1, Math.floor(raw));
+        list.style.setProperty("--prog", Math.min(1, raw - i).toFixed(3));
+        if (i !== current) { current = i; setStep(i); }
+      },
+    });
+    return () => {
+      section.classList.remove("is-pinned");
+      pinST = null;
+      setStep(0);
+    };
   });
 }
 
