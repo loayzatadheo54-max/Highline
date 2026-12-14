@@ -21,7 +21,12 @@
 
   <!-- El logo vive fijo: empieza gigante en el centro y se encoge hasta el menú al hacer scroll -->
   <a class="brand" href="#top" aria-label="HIGHLINE, volver al inicio">
-    <span class="brand__word" aria-hidden="true">HIGHLINE</span>
+    <span class="brand__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="brand__word" aria-hidden="true">
+      <span class="brand__ghost"><span>H</span><span>I</span><span>G</span><span>H</span><span>L</span><span>I</span><span>N</span><span>E</span></span>
+      <span class="brand__fill">HIGHLINE</span>
+      <span class="brand__scan"></span>
+    </span>
     <span class="brand__tag" aria-hidden="true">
       <span>A</span><span>G</span><span>E</span><span>N</span><span>C</span><span>I</span><span>A</span><span class="gap"></span><span>D</span><span>E</span><span class="gap"></span><span>M</span><span>A</span><span>R</span><span>K</span><span>E</span><span>T</span><span>I</span><span>N</span><span>G</span>
     </span>
@@ -45,6 +50,7 @@
       <h1 class="sr-only">HIGHLINE, agencia de marketing en La Paz, Bolivia</h1>
       <div class="hero__foot wrap">
         <p>Páginas web, contenido y plantillas<br>para negocios en Bolivia.</p>
+        <span class="hero__count" aria-hidden="true">Renderizando <b>0</b>%</span>
         <span class="hero__line" aria-hidden="true"></span>
       </div>
     </section>
@@ -73,6 +79,17 @@
     </section>
 
     <div id="servicios">
+      <div class="marquee tone-dark" aria-hidden="true">
+        <div class="marquee__row" data-dir="-1">
+          <span>Páginas web</span><span class="o">Reels</span><span>Videos promocionales</span><span class="o">Dominios</span><span>Producción audiovisual</span><span class="o">Inventario</span>
+          <span>Páginas web</span><span class="o">Reels</span><span>Videos promocionales</span><span class="o">Dominios</span><span>Producción audiovisual</span><span class="o">Inventario</span>
+        </div>
+        <div class="marquee__row" data-dir="1">
+          <span class="o">Plantillas</span><span>Marketing</span><span class="o">Contenido</span><span>Mantenimiento</span><span class="o">Spots</span><span>Gestión de negocios</span>
+          <span class="o">Plantillas</span><span>Marketing</span><span class="o">Contenido</span><span>Mantenimiento</span><span class="o">Spots</span><span>Gestión de negocios</span>
+        </div>
+      </div>
+
       <!-- Servicio 1 -->
       <section class="service tone-dark" id="web" aria-labelledby="web-title">
         <div class="wrap service__grid">
@@ -103,6 +120,12 @@
                 <div class="bp bp--cards"><span></span><span></span><span></span></div>
               </div>
             </div>
+            <div class="mini">
+              <div class="mini__screen">
+                <b></b><span class="mini__h"></span><span class="mini__h mini__h--s"></span><span class="mini__btn"></span><span class="mini__card"></span><span class="mini__card"></span>
+              </div>
+            </div>
+            <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.6 19 5 3z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
             <div class="chip chip--a"><span class="dot"></span>Dominio activo</div>
             <div class="chip chip--b">Mantenimiento al día</div>
           </div>
@@ -128,19 +151,39 @@
           </div>
 
           <div class="visual visual--video" aria-hidden="true">
-            <div class="phone">
-              <div class="phone__screen">
-                <div class="reel">
-                  <span class="reel__shape reel__shape--1"></span>
-                  <span class="reel__shape reel__shape--2"></span>
-                  <span class="reel__shape reel__shape--3"></span>
+            <div class="studio">
+              <div class="phone">
+                <div class="phone__screen">
+                  <div class="stories"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+                  <div class="scene scene--1">
+                    <span class="s1-ring"></span>
+                    <span class="s1-orb"></span>
+                    <p class="s1-title">Nuevo</p>
+                    <p class="s1-sub">Colección de temporada</p>
+                  </div>
+                  <div class="scene scene--2">
+                    <p class="kin"><span>Tu</span><span>marca</span><span>en</span><span>movimiento</span></p>
+                  </div>
+                  <div class="scene scene--3">
+                    <p class="s3-big">-20%</p>
+                    <p class="s3-sub">Solo esta semana</p>
+                    <span class="s3-cta">Escríbenos</span>
+                  </div>
+                  <div class="reel__rec"><span class="dot"></span>REC</div>
                 </div>
-                <div class="reel__rec"><span class="dot"></span>REC</div>
-                <p class="reel__caption"><span>Tu producto,</span><span>en 15 segundos.</span></p>
-                <div class="reel__progress"><span></span></div>
               </div>
+              <div class="editor">
+                <div class="editor__head"><b>Edición</b><span class="tc">00:00:00</span></div>
+                <div class="editor__body">
+                  <div class="track"><em>Video</em><div class="lane lane--v"><span style="--l:0%;--w:33%"></span><span style="--l:33.3%;--w:33%"></span><span style="--l:66.6%;--w:33.4%"></span></div></div>
+                  <div class="track"><em>Texto</em><div class="lane lane--t"><span style="--l:5%;--w:20%"></span><span style="--l:36%;--w:26%"></span><span style="--l:70%;--w:24%"></span></div></div>
+                  <div class="track"><em>Audio</em><div class="lane lane--a"><div class="wave"></div></div></div>
+                  <div class="playhead"><i></i></div>
+                </div>
+              </div>
+              <div class="chip chip--c">9:16</div>
+              <div class="chip chip--e">Subtítulos</div>
             </div>
-            <div class="chip chip--c">0:15</div>
           </div>
         </div>
       </section>
@@ -172,9 +215,16 @@
               <div class="sheet__row sheet__row--th"><span>Producto</span><span>Stock</span><span>Estado</span></div>
               <div class="sheet__row"><span>Café en grano 1 kg</span><span class="bar" style="--v:.82"></span><span class="tag">Ok</span></div>
               <div class="sheet__row"><span>Taza de cerámica</span><span class="bar" style="--v:.46"></span><span class="tag">Ok</span></div>
-              <div class="sheet__row"><span>Filtros de papel</span><span class="bar" style="--v:.12"></span><span class="tag tag--warn">Pedir</span></div>
+              <div class="sheet__row sheet__row--restock"><span>Filtros de papel</span><span class="bar" style="--v:.12"></span><span class="tag tag--warn">Pedir</span></div>
               <div class="sheet__row"><span>Leche de almendra</span><span class="bar" style="--v:.64"></span><span class="tag">Ok</span></div>
               <div class="sheet__row"><span>Vasos para llevar</span><span class="bar" style="--v:.3"></span><span class="tag">Ok</span></div>
+            </div>
+            <div class="chart">
+              <div class="chart__head"><span>Ventas de la semana</span><b>Bs <span class="chart__num">0</span></b></div>
+              <div class="chart__bars">
+                <i style="--h:.42"></i><i style="--h:.58"></i><i style="--h:.36"></i><i style="--h:.71"></i><i style="--h:.64"></i><i style="--h:.92"></i><i style="--h:.8"></i>
+              </div>
+              <div class="chart__days"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
             </div>
             <div class="chip chip--d">Actualizado hoy</div>
           </div>
