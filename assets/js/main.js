@@ -10,8 +10,6 @@ const CONFIG = {
   },
   whatsappPrincipal: "matheo",
   calendly: "https://calendly.com/highline-bo/cotizacion-highline",
-  // Video dentro del logo del inicio (ej. "assets/video/reel.mp4"). Vacío = video generado en código.
-  heroVideo: "",
   social: {
     instagram: "https://instagram.com/",
     tiktok: "https://tiktok.com/",
@@ -116,327 +114,128 @@ function playInView(el, anims) {
   });
 }
 
-/* ================= Intro: cuerda + video dentro del logo ================= */
+/* ================= Intro: el Illimani en una línea ================= */
+// Silueta del Illimani vista desde La Paz (viewBox 1600 x 600). Pico Sur = cumbre más alta.
+const RIDGE = [
+  [0, 540], [120, 528], [230, 512], [330, 490], [420, 452], [495, 404], [555, 352],
+  [600, 318], [640, 286], [668, 262], [690, 248], [712, 226], [728, 214], [744, 226],
+  [762, 220], [784, 206], [806, 190], [826, 178], [842, 186], [858, 180], [878, 166],
+  [900, 156], [922, 146], [945, 132], [962, 142], [982, 156], [1004, 176], [1030, 196],
+  [1062, 226], [1100, 262], [1150, 300], [1215, 344], [1300, 392], [1400, 440],
+  [1500, 478], [1600, 500],
+];
+const SUMMIT = [945, 132];
+const GROUND = 600;
+
+function ridgePath(pts) {
+  return pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+}
+
 function initHero(hasGsap) {
   const hero = $(".hero");
   const stage = $(".hero__stage", hero);
-  const mask = $(".hero__mask", stage);
-  const word = $(".hero__word", stage);
-  const letters = $$("span", word);
-  const ropeLine = $(".rope__line", stage);
-  const ropeGlow = $(".rope__glow", stage);
+  const svg = $(".hero__mtn", stage);
+  const all = $(".mtn__all", svg);
+  const ridge = $(".mtn__ridge", svg);
+  const contourG = $(".mtn__contours", svg);
+  const summit = $(".mtn__summit", svg);
+  const ring = $(".sum__ring", svg);
+  const dot = $(".sum__dot", svg);
+  const label = $(".sum__label", svg);
+  const tick = $(".sum__tick", svg);
+  const letters = $$(".hl-word span", stage);
   const tag = $(".hero__tag", stage);
-  const caption = $(".hero__caption", stage);
-  const fade = $(".hero__fade", stage);
+  const meta = $(".hero__meta", stage);
+  const altNum = $(".hero__alt b", stage);
   const foot = $(".hero__foot", stage);
-  const hint = $(".hero__hint", stage);
+  const fade = $(".hero__fade", stage);
   const nav = $(".nav");
   const bar = $(".navbar-bg");
   const setNav = (on) => { nav.classList.toggle("is-on", on); bar.classList.toggle("is-on", on); };
 
-  hint.textContent = finePointer ? "Pasa el cursor por la cuerda" : "Toca la cuerda";
-
-  /* ---------- Video dentro de las letras ---------- */
-  const video = initHeroVideo(stage);
-
-  /* ---------- Física de la cuerda ---------- */
-  const N = 48;
-  let W = 0, H = 0, ropeY = 0, seg = 0;
-  let pts = [];
-  let letterBox = []; // centro x y peso de cada letra
-  const drop = letters.map(() => ({ y: 0 }));
-  let straighten = 0; // 0 = física libre, 1 = letras derechas (durante el zoom)
-
-  function layout() {
-    W = stage.clientWidth; H = stage.clientHeight;
-    ropeY = Math.round(H * (W < 760 ? 0.56 : 0.6));
-    stage.style.setProperty("--rope-y", ropeY + "px");
-    const x0 = -W * 0.04, x1 = W * 1.04;
-    seg = (x1 - x0) / (N - 1);
-    pts = Array.from({ length: N }, (_, i) => {
-      const x = x0 + seg * i;
-      return { x, y: ropeY, px: x, py: ropeY, pin: i === 0 || i === N - 1 };
-    });
-    // medir letras en reposo
-    letters.forEach((l) => (l.style.transform = "none"));
-    const sr = stage.getBoundingClientRect();
-    letterBox = letters.map((l) => {
-      const r = l.getBoundingClientRect();
-      return { cx: r.left - sr.left + r.width / 2, w: r.width };
-    });
-  }
-
-  const ropeAt = (x) => {
-    const f = (x - pts[0].x) / seg;
-    const i = Math.max(0, Math.min(N - 2, Math.floor(f)));
-    const t = f - i;
-    const a = pts[i], b = pts[i + 1];
-    return { y: a.y + (b.y - a.y) * t, ang: Math.atan2(b.y - a.y, b.x - a.x) };
-  };
-
-  function kick(x, strength, radius = 120) {
-    pts.forEach((p) => {
-      if (p.pin) return;
-      const d = Math.abs(p.x - x);
-      if (d < radius) p.py -= strength * (1 - d / radius);
-    });
-  }
-
-  function step() {
-    const g = 0.12;
-    pts.forEach((p, i) => {
-      if (p.pin) return;
-      // peso extra donde hay letras apoyadas
-      let extra = 0;
-      letterBox.forEach((b, k) => {
-        if (drop[k].y > -2 && Math.abs(p.x - b.cx) < b.w / 2) extra += 0.06;
-      });
-      const vy = (p.y - p.py) * 0.985;
-      p.py = p.y;
-      p.y += vy + g + extra + (ropeY - p.y) * 0.012; // tensión: vuelve a su línea
-    });
-    for (let k = 0; k < 20; k++) {
-      for (let i = 0; i < N - 1; i++) {
-        const a = pts[i], b = pts[i + 1];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const diff = (d - seg * 0.99) / d;
-        const ox = dx * diff * 0.5, oy = dy * diff * 0.5;
-        if (!a.pin) { a.x += ox; a.y += oy; }
-        if (!b.pin) { b.x -= ox; b.y -= oy; }
-      }
-    }
-  }
-
-  function draw() {
-    let d = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 1; i < N - 1; i++) {
-      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
-      d += ` Q ${pts[i].x} ${pts[i].y} ${mx} ${my}`;
-    }
-    d += ` L ${pts[N - 1].x} ${pts[N - 1].y}`;
-    ropeLine.setAttribute("d", d);
-    ropeGlow.setAttribute("d", d);
-
-    const k = 1 - straighten;
-    letters.forEach((l, i) => {
-      const b = letterBox[i];
-      const r = ropeAt(b.cx);
-      const dy = (r.y - ropeY) * k + drop[i].y;
-      const ang = r.ang * k * 0.6 * (180 / Math.PI);
-      l.style.transform = `translate3d(0, ${dy.toFixed(2)}px, 0) rotate(${ang.toFixed(2)}deg)`;
-    });
-  }
-
-  /* Interacción: el cursor o el dedo empujan la cuerda */
-  let last = null;
-  stage.addEventListener("pointermove", (e) => {
-    const r = stage.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    if (last && straighten < 0.05) {
-      const vy = y - last.y;
-      const ry = ropeAt(x).y;
-      if (Math.abs(y - ry) < 70) {
-        pts.forEach((p) => {
-          if (p.pin) return;
-          const d = Math.abs(p.x - x);
-          if (d < 110) p.py -= Math.max(-14, Math.min(14, vy)) * 0.45 * (1 - d / 110);
-        });
-      }
-    }
-    last = { x, y };
+  // Montaña: línea principal + curvas de nivel debajo
+  ridge.setAttribute("d", ridgePath(RIDGE));
+  const LAYERS = 9;
+  const contours = Array.from({ length: LAYERS }, (_, n) => {
+    const i = n + 1;
+    const k = 1 - i * 0.085;
+    const pts = RIDGE.map(([x, y]) => [x + Math.sin(x / 140 + i) * 4, GROUND - (GROUND - y) * k + i * 7]);
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", ridgePath(pts));
+    p.setAttribute("pathLength", "1");
+    p.style.opacity = (0.55 - i * 0.045).toFixed(2);
+    contourG.appendChild(p);
+    return p;
   });
-  stage.addEventListener("pointerleave", () => (last = null));
-  stage.addEventListener("pointerdown", (e) => {
-    const r = stage.getBoundingClientRect();
-    const x = e.clientX - r.left, y = e.clientY - r.top;
-    if (Math.abs(y - ropeAt(x).y) < 90) kick(x, -22, 160);
-  });
+  ridge.setAttribute("pathLength", "1");
 
-  layout();
-  let resizeTimer;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { layout(); if (hasGsap) ScrollTrigger.refresh(); }, 150);
-  });
+  summit.setAttribute("transform", `translate(${SUMMIT[0]} ${SUMMIT[1]})`);
 
-  /* Bucle: solo corre mientras el inicio está en pantalla */
-  let running = false, raf = 0;
-  const loop = () => { step(); draw(); raf = requestAnimationFrame(loop); };
-  const run = (on) => {
-    if (on && !running) { running = true; raf = requestAnimationFrame(loop); video.play(); }
-    if (!on && running) { running = false; cancelAnimationFrame(raf); video.pause(); }
-  };
+  const fmt = (n) => Math.round(n).toLocaleString("es-BO");
 
-  if (reduceMotion || !hasGsap) {
-    // estado quieto: cuerda recta, letras apoyadas, un cuadro del video
-    for (let i = 0; i < 200; i++) step();
-    draw();
-    video.still();
+  if (!hasGsap || reduceMotion) {
     setNav(true);
     return;
   }
 
-  new IntersectionObserver((en) => run(en[0].isIntersecting)).observe(hero);
-  run(true);
+  /* ---------- Entrada (tranquila, sin destellos) ---------- */
+  gsap.set([ridge, ...contours], { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set(letters, { yPercent: 110 });
+  gsap.set([tag, meta, foot, label, tick], { autoAlpha: 0 });
+  gsap.set(dot, { scale: 0, transformOrigin: "50% 50%" });
+  gsap.set(ring, { scale: 1, opacity: 0, transformOrigin: "50% 50%" });
 
-  /* Entrada: las letras caen sobre la cuerda */
-  const order = [0, 7, 3, 5, 1, 6, 2, 4];
-  letters.forEach((_, i) => (drop[i].y = -H * 1.1 - Math.random() * 200));
-  gsap.set([tag, foot], { autoAlpha: 0 });
-  const intro = gsap.timeline({ delay: 0.3 });
-  order.forEach((i, n) => {
-    intro.to(drop[i], {
-      y: 0, duration: 0.55, ease: "power2.in",
-      onComplete: () => kick(letterBox[i].cx, -16, 140),
-    }, n * 0.11);
-  });
-  intro.to(tag, { autoAlpha: 1, duration: 0.8 }, "+=0.2")
-    .to(foot, { autoAlpha: 1, duration: 0.8 }, "<0.2");
+  const intro = gsap.timeline({ delay: 0.3, defaults: { ease: "power2.inOut" } });
+  intro.to(ridge, { strokeDashoffset: 0, duration: 2.4 }, 0)
+    .to(contours, { strokeDashoffset: 0, duration: 2.6, stagger: 0.12 }, 0.35)
+    .to(meta, { autoAlpha: 1, duration: 1 }, 0.6)
+    .to(dot, { scale: 1, duration: 0.6, ease: "back.out(2)" }, 1.55)
+    .fromTo(tick, { scaleY: 0, transformOrigin: "50% 100%" }, { autoAlpha: 1, scaleY: 1, duration: 0.6, ease: "power3.out" }, 1.7)
+    .fromTo(label, { x: -8 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "power3.out" }, 1.85)
+    .to(letters, { yPercent: 0, duration: 1.1, stagger: 0.06, ease: "expo.out" }, 2.0)
+    .to(tag, { autoAlpha: 1, duration: 1 }, 2.7)
+    .to(foot, { autoAlpha: 1, duration: 1 }, 2.9);
 
-  /* Scroll: la cámara entra por la "I" y el video llena la pantalla */
-  const zoomOrigin = () => {
-    const b = letterBox[1];
-    const wordRect = word.getBoundingClientRect();
-    const sr = stage.getBoundingClientRect();
-    return `${b.cx}px ${wordRect.top - sr.top + wordRect.height * 0.5}px`;
-  };
-  const st = { v: 0 };
+  // la cumbre "respira" cada pocos segundos
+  gsap.timeline({ repeat: -1, repeatDelay: 2.6, delay: 2.4 })
+    .fromTo(ring, { scale: 1, opacity: 0.7 }, { scale: 6, opacity: 0, duration: 2.2, ease: "power2.out" });
+
+  /* ---------- Profundidad con el mouse ---------- */
+  if (finePointer) {
+    const movers = contours.map((p, i) => gsap.quickTo(p, "x", { duration: 1.4, ease: "power3.out" }));
+    const ridgeX = gsap.quickTo(ridge, "x", { duration: 1.4, ease: "power3.out" });
+    stage.addEventListener("pointermove", (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      ridgeX(nx * -6);
+      movers.forEach((m, i) => m(nx * -(8 + i * 4)));
+    });
+  }
+
+  /* ---------- Scroll: subimos a la cumbre ---------- */
+  const alt = { v: 3640 };
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
       trigger: hero,
       start: "top top",
-      end: () => `+=${window.innerHeight * 2.2}`,
+      end: () => `+=${window.innerHeight * 1.5}`,
       pin: true,
-      scrub: 0.5,
+      scrub: 0.6,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onUpdate: (self) => setNav(self.progress > 0.8),
+      onUpdate: (self) => setNav(self.progress > 0.85),
       onLeave: () => setNav(true),
       onEnterBack: () => setNav(false),
     },
   });
-  tl.to(st, { v: 1, duration: 0.08, onUpdate: () => (straighten = st.v) }, 0)
-    .to([ropeLine, ropeGlow, tag, foot], { autoAlpha: 0, duration: 0.08 }, 0)
-    .fromTo(mask, { scale: 1, transformOrigin: zoomOrigin }, { scale: 110, transformOrigin: zoomOrigin, duration: 0.42, ease: "power3.in" }, 0.06)
-    .to(mask, { autoAlpha: 0, duration: 0.04 }, 0.44)
-    .fromTo(caption, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.14 }, 0.5)
-    .to(caption, { autoAlpha: 0, y: -30, duration: 0.1 }, 0.78)
-    .to(fade, { opacity: 1, duration: 0.14 }, 0.84)
-    .set({}, {}, 1);
-}
-
-/* Video del inicio: usa CONFIG.heroVideo si existe; si no, uno generado en código */
-function initHeroVideo(stage) {
-  const canvas = $(".hero__video", stage);
-  if (CONFIG.heroVideo) {
-    const v = document.createElement("video");
-    Object.assign(v, { src: CONFIG.heroVideo, muted: true, loop: true, playsInline: true, autoplay: !reduceMotion });
-    v.className = "hero__video";
-    v.setAttribute("aria-hidden", "true");
-    canvas.replaceWith(v);
-    return { play: () => v.play().catch(() => {}), pause: () => v.pause(), still: () => v.pause() };
-  }
-
-  const ctx = canvas.getContext("2d");
-  const W = 640, H = 360;
-  canvas.width = W; canvas.height = H;
-  const BLUE = "#2b3bff";
-
-  // grano de película
-  const grain = Array.from({ length: 4 }, () => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const g = c.getContext("2d");
-    const img = g.createImageData(128, 128);
-    for (let i = 0; i < img.data.length; i += 4) {
-      const v = Math.random() * 255;
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-      img.data[i + 3] = 40;
-    }
-    g.putImageData(img, 0, 0);
-    return c;
+  tl.to(alt, { v: 6438, duration: 0.75, ease: "power1.inOut", onUpdate: () => (altNum.textContent = fmt(alt.v)) }, 0)
+    .to(all, { scale: 1.45, svgOrigin: `${SUMMIT[0]} ${SUMMIT[1]}`, y: 60, duration: 0.85, ease: "power1.inOut" }, 0)
+    .to(letters, { yPercent: -110, duration: 0.3, stagger: 0.02, ease: "power2.in" }, 0.08)
+    .to([tag, foot], { autoAlpha: 0, duration: 0.15 }, 0.05);
+  contours.forEach((p, i) => {
+    tl.to(p, { y: (i + 1) * 26, opacity: 0, duration: 0.7, ease: "power1.in" }, 0.05);
   });
-
-  const scenes = [
-    // luces en movimiento
-    (t) => {
-      ctx.fillStyle = "#070a2e"; ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
-      for (let k = 0; k < 16; k++) {
-        const y = (k * 53) % H + Math.sin(t * 2 + k) * 6;
-        const x = ((t * (500 + k * 40) + k * 173) % (W + 400)) - 200;
-        const grd = ctx.createLinearGradient(x - 220, 0, x, 0);
-        grd.addColorStop(0, "rgba(0,0,0,0)");
-        grd.addColorStop(1, k % 3 ? BLUE : "#ffffff");
-        ctx.fillStyle = grd;
-        ctx.fillRect(x - 220, y, 220, 4 + (k % 4) * 4);
-      }
-      ctx.globalCompositeOperation = "source-over";
-    },
-    // aurora
-    (t) => {
-      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
-      [[BLUE, 0.7, 260], ["#ffffff", 1.1, 140], ["#6d78ff", 0.5, 220]].forEach(([c, s, r], i) => {
-        const x = W / 2 + Math.cos(t * s + i * 2) * W * 0.32;
-        const y = H / 2 + Math.sin(t * s * 1.3 + i) * H * 0.3;
-        const grd = ctx.createRadialGradient(x, y, 0, x, y, r);
-        grd.addColorStop(0, c); grd.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
-      });
-      ctx.globalCompositeOperation = "source-over";
-    },
-    // ondas de sonido
-    (t) => {
-      ctx.fillStyle = BLUE; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "#ffffff";
-      for (let i = 0; i < 8; i++) {
-        const r = (t * 220 + i * 70) % 560;
-        ctx.globalAlpha = 1 - r / 560;
-        ctx.lineWidth = 10;
-        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.55, r, 0, Math.PI * 2); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    },
-    // muro de contenido
-    (t) => {
-      ctx.fillStyle = "#0d0d0f"; ctx.fillRect(0, 0, W, H);
-      const cols = 8, rows = 4, gw = W / cols, gh = H / rows;
-      const pal = ["#ffffff", BLUE, "#2c2c2e", "#8e8e93", BLUE];
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const n = Math.floor(t * 6 + r * 3 + c * 7) ;
-        ctx.fillStyle = pal[(n * 7 + c + r) % pal.length];
-        const off = ((t * 60) % gw);
-        ctx.fillRect(c * gw + 4 - off, r * gh + 4, gw - 8, gh - 8);
-        ctx.fillRect(c * gw + 4 - off + W, r * gh + 4, gw - 8, gh - 8);
-      }
-    },
-  ];
-
-  const CUT = 1.5;
-  let t0 = performance.now(), raf = 0, playing = false, lastScene = -1;
-  function frame(now) {
-    const t = Math.max(0, (now - t0) / 1000);
-    const idx = Math.floor(t / CUT) % scenes.length;
-    const lt = t % CUT;
-    ctx.save();
-    // movimiento de cámara lento
-    const z = 1 + lt * 0.04;
-    ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
-    scenes[idx](t);
-    ctx.restore();
-    if (idx !== lastScene) { ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(0, 0, W, H); lastScene = idx; }
-    const gimg = grain[Math.floor(t * 24) % grain.length];
-    for (let x = 0; x < W; x += 128) for (let y = 0; y < H; y += 128) ctx.drawImage(gimg, x, y);
-    if (playing) raf = requestAnimationFrame(frame);
-  }
-  return {
-    play: () => { if (!playing) { playing = true; raf = requestAnimationFrame(frame); } },
-    pause: () => { playing = false; cancelAnimationFrame(raf); },
-    still: () => frame(t0 + 400),
-  };
+  tl.to(fade, { opacity: 1, duration: 0.2 }, 0.8).set({}, {}, 1);
 }
 
 /* ---- Franja de texto ---- */

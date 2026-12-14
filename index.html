@@ -37,18 +37,32 @@
     <section class="hero tone-dark" id="top" aria-label="Inicio">
       <h1 class="sr-only">HIGHLINE, empresa de soluciones digitales en La Paz, Bolivia</h1>
       <div class="hero__stage">
-        <!-- Video que se ve dentro de las letras. Para usar un video real, pon su ruta en CONFIG.heroVideo (main.js) -->
-        <canvas class="hero__video" aria-hidden="true"></canvas>
-        <div class="hero__mask" aria-hidden="true">
-          <div class="hero__word"><span>H</span><span>I</span><span>G</span><span>H</span><span>L</span><span>I</span><span>N</span><span>E</span></div>
+        <div class="hero__meta wrap" aria-hidden="true">
+          <span>La Paz, Bolivia</span>
+          <span class="hero__alt"><b>3.640</b> m s. n. m.</span>
         </div>
-        <svg class="hero__rope" aria-hidden="true"><path class="rope__glow"/><path class="rope__line"/></svg>
-        <p class="hero__tag" aria-hidden="true">Empresa de soluciones digitales</p>
-        <p class="hero__caption" aria-hidden="true">Webs, videos y plantillas<br>que se notan.</p>
+        <svg class="hero__mtn" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <g class="mtn__all">
+            <g class="mtn__contours"></g>
+            <path class="mtn__ridge"/>
+            <g class="mtn__summit">
+              <line class="sum__tick" x1="0" y1="-14" x2="0" y2="-64"/>
+              <circle class="sum__ring" r="6"/>
+              <circle class="sum__dot" r="6"/>
+              <g class="sum__label" transform="translate(14 -62)">
+                <text class="sum__name" y="0">Illimani</text>
+                <text class="sum__h" y="22">6.438 m</text>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <div class="hero__brand" aria-hidden="true">
+          <div class="hl-word"><span>H</span><span>I</span><span>G</span><span>H</span><span>L</span><span>I</span><span>N</span><span>E</span></div>
+          <p class="hero__tag">Empresa de soluciones digitales</p>
+        </div>
         <div class="hero__fade" aria-hidden="true"></div>
         <div class="hero__foot wrap">
           <p>Páginas web, contenido y plantillas<br>para negocios en Bolivia.</p>
-          <span class="hero__hint" aria-hidden="true"></span>
           <span class="hero__line" aria-hidden="true"></span>
         </div>
       </div>
