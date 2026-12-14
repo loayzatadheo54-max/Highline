@@ -2,8 +2,14 @@
 
 /* ---- Datos de contacto: cambia solo esto ---- */
 const CONFIG = {
-  whatsapp: "59170000000", // código de país 591 + número, sin espacios ni "+"
-  calendly: "https://calendly.com/highline", // enlace real de Calendly
+  // WhatsApp: código de país 591 + número, sin espacios ni "+".
+  // Los botones generales y de cotizar escriben al primero (principal).
+  whatsapp: {
+    matheo: "59177236875", // Matheo Loayza
+    mateo: "59175818912",  // Mateo Achá
+  },
+  whatsappPrincipal: "matheo",
+  calendly: "https://calendly.com/highline-bo/cotizacion-highline",
   social: {
     instagram: "https://instagram.com/",
     tiktok: "https://tiktok.com/",
@@ -25,7 +31,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /* ---- Enlaces ---- */
 $$("[data-wa]").forEach((a) => {
   const msg = WA_MESSAGES[a.dataset.wa] || WA_MESSAGES.general;
-  a.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  const num = CONFIG.whatsapp[a.dataset.waTo] || CONFIG.whatsapp[CONFIG.whatsappPrincipal];
+  a.href = `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
   a.target = "_blank";
   a.rel = "noopener";
 });
