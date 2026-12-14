@@ -42,7 +42,18 @@
           <span class="hero__alt"><b>3.640</b> m s. n. m.</span>
         </div>
         <svg class="hero__mtn" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="snowGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".5"/>
+              <stop offset=".55" stop-color="#fff" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g class="mtn__stars"></g>
+          <g class="mtn__far"></g>
           <g class="mtn__all">
+            <path class="mtn__snow" fill="url(#snowGrad)"/>
+            <g class="mtn__crevasses"></g>
             <g class="mtn__contours"></g>
             <path class="mtn__ridge"/>
             <g class="mtn__summit">
@@ -56,6 +67,11 @@
             </g>
           </g>
         </svg>
+        <svg class="hero__city" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path class="city__back"/>
+          <path class="city__front"/>
+          <g class="city__lights"></g>
+        </svg>
         <div class="hero__brand" aria-hidden="true">
           <div class="hl-word"><span>H</span><span>I</span><span>G</span><span>H</span><span>L</span><span>I</span><span>N</span><span>E</span></div>
           <p class="hero__tag">Empresa de soluciones digitales</p>
@@ -67,7 +83,6 @@
         </div>
       </div>
     </section>
-
     <section class="statement tone-light" aria-labelledby="statement-title">
       <div class="wrap">
         <h2 id="statement-title" class="statement__title">

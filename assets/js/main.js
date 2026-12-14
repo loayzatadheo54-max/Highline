@@ -114,128 +114,253 @@ function playInView(el, anims) {
   });
 }
 
-/* ================= Intro: el Illimani en una línea ================= */
-// Silueta del Illimani vista desde La Paz (viewBox 1600 x 600). Pico Sur = cumbre más alta.
+/* ================= Intro: el Illimani sobre La Paz ================= */
+// Silueta del Illimani vista desde La Paz (viewBox 1600 x 600).
+// Macizo ancho con tres cumbres: Pico Norte (izq.), Pico Central y Pico Sur (der., la más alta).
 const RIDGE = [
-  [0, 540], [120, 528], [230, 512], [330, 490], [420, 452], [495, 404], [555, 352],
-  [600, 318], [640, 286], [668, 262], [690, 248], [712, 226], [728, 214], [744, 226],
-  [762, 220], [784, 206], [806, 190], [826, 178], [842, 186], [858, 180], [878, 166],
-  [900, 156], [922, 146], [945, 132], [962, 142], [982, 156], [1004, 176], [1030, 196],
-  [1062, 226], [1100, 262], [1150, 300], [1215, 344], [1300, 392], [1400, 440],
-  [1500, 478], [1600, 500],
+  [0, 528], [140, 516], [260, 498], [350, 474], [420, 440], [470, 402], [510, 352],
+  [540, 304], [562, 268], [580, 246], [598, 226], [612, 214], [626, 224], [642, 238],
+  [662, 232], [690, 230], [716, 220], [742, 206], [766, 196], [788, 188], [804, 194],
+  [822, 206], [842, 202], [866, 192], [892, 180], [918, 168], [942, 158], [962, 150],
+  [980, 158], [1000, 170], [1024, 190], [1050, 214], [1078, 246], [1110, 286],
+  [1150, 330], [1205, 372], [1280, 414], [1370, 452], [1480, 482], [1600, 500],
 ];
-const SUMMIT = [945, 132];
+const SUMMIT = [962, 150];
 const GROUND = 600;
+const FAR_L = [[0, 470], [70, 446], [130, 418], [180, 392], [214, 372], [240, 382], [272, 364], [310, 380], [360, 404], [430, 436], [520, 470]];
+const FAR_R = [[1180, 452], [1250, 420], [1310, 396], [1352, 380], [1380, 390], [1420, 372], [1470, 386], [1530, 404], [1600, 398]];
 
-function ridgePath(pts) {
-  return pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+const SVGNS = "http://www.w3.org/2000/svg";
+const pathD = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+const ridgeY = (x) => {
+  for (let i = 0; i < RIDGE.length - 1; i++) {
+    const [x0, y0] = RIDGE[i], [x1, y1] = RIDGE[i + 1];
+    if (x >= x0 && x <= x1) return y0 + (y1 - y0) * ((x - x0) / (x1 - x0));
+  }
+  return GROUND;
+};
+const el = (tag, attrs, parent) => {
+  const n = document.createElementNS(SVGNS, tag);
+  Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+  if (parent) parent.appendChild(n);
+  return n;
+};
+
+function buildMountain(svg) {
+  const far = $(".mtn__far", svg);
+  const all = $(".mtn__all", svg);
+  const contourG = $(".mtn__contours", svg);
+  const ridge = $(".mtn__ridge", svg);
+  const snow = $(".mtn__snow", svg);
+  const crev = $(".mtn__crevasses", svg);
+  const stars = $(".mtn__stars", svg);
+
+  // estrellas, pocas y quietas
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 46; i++) {
+    const x = rnd() * 1600, y = rnd() * 260;
+    if (y > ridgeY(x) - 40) continue;
+    el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: (0.6 + rnd() * 1.1).toFixed(2), style: `--d:${(rnd() * 6).toFixed(2)}s;--o:${(0.25 + rnd() * 0.5).toFixed(2)}` }, stars);
+  }
+
+  // cordillera lejana
+  const farPaths = [FAR_L, FAR_R].map((pts) => el("path", { d: pathD(pts), pathLength: 1 }, far));
+
+  // nieve: desde la cresta hasta una línea irregular (lenguas de glaciar)
+  const top = RIDGE.filter(([x]) => x >= 520 && x <= 1100);
+  const bottom = [];
+  for (let x = 1100; x >= 520; x -= 20) {
+    const edge = Math.min(1, (x - 520) / 90, (1100 - x) / 90);
+    const depth = (70 + Math.sin(x / 41) * 16 + Math.sin(x / 13) * 7) * Math.max(0.35, edge);
+    bottom.push([x, Math.min(ridgeY(x) + depth, 470)]);
+  }
+  snow.setAttribute("d", pathD([...top, ...bottom]) + " Z");
+
+  // grietas del glaciar bajando desde las cumbres
+  [[612, 214], [788, 188], [962, 150], [700, 228], [880, 186]].forEach(([x, y], i) => {
+    const len = 50 + (i % 3) * 20;
+    el("path", { d: `M${x} ${y + 8} q ${(i % 2 ? 8 : -8)} ${len / 2} ${(i % 2 ? -4 : 6)} ${len}` }, crev);
+  });
+
+  // cuerpo negro: tapa la cordillera lejana detrás del macizo
+  const body = el("path", { class: "mtn__body", d: pathD(RIDGE) + " L1600 600 L0 600 Z" });
+  all.insertBefore(body, all.firstChild);
+  ridge.setAttribute("d", pathD(RIDGE));
+  ridge.setAttribute("pathLength", "1");
+
+  // curvas de nivel
+  const contours = Array.from({ length: 7 }, (_, n) => {
+    const i = n + 1, k = 1 - i * 0.1;
+    const pts = RIDGE.map(([x, y]) => [x + Math.sin(x / 150 + i) * 5, GROUND - (GROUND - y) * k + i * 9]);
+    const p = el("path", { d: pathD(pts), pathLength: 1 }, contourG);
+    p.style.opacity = (0.42 - i * 0.045).toFixed(2);
+    return p;
+  });
+
+  $(".mtn__summit", svg).setAttribute("transform", `translate(${SUMMIT[0]} ${SUMMIT[1]})`);
+  return { far, farPaths, all, ridge, snow, crev, contours, stars };
+}
+
+function buildCity(svg) {
+  const lights = $(".city__lights", svg);
+  const hillTop = (x, back) => back
+    ? 92 + Math.sin(x / 210) * 26 + Math.sin(x / 77) * 8
+    : 150 + Math.sin(x / 260 + 2) * 34 + Math.sin(x / 90) * 10;
+  const hill = (back) => {
+    let d = "M0 300";
+    for (let x = 0; x <= 1600; x += 20) d += ` L${x} ${hillTop(x, back).toFixed(1)}`;
+    return d + " L1600 300 Z";
+  };
+  $(".city__back", svg).setAttribute("d", hill(true));
+  $(".city__front", svg).setAttribute("d", hill(false));
+  // luces de la ciudad en las laderas
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 150; i++) {
+    const x = rnd() * 1600;
+    const back = rnd() > 0.45;
+    const y0 = hillTop(x, back) + 8;
+    const y = y0 + rnd() * (back ? 50 : 120);
+    if (!back && y > 290) continue;
+    if (back && y > hillTop(x, false) - 4) continue;
+    el("circle", {
+      cx: x.toFixed(1), cy: y.toFixed(1), r: (0.8 + rnd() * 1.3).toFixed(2),
+      class: rnd() > 0.82 ? "is-blue" : "",
+      style: `--d:${(rnd() * 5).toFixed(2)}s;--o:${(0.35 + rnd() * 0.6).toFixed(2)}`,
+    }, lights);
+  }
 }
 
 function initHero(hasGsap) {
   const hero = $(".hero");
   const stage = $(".hero__stage", hero);
   const svg = $(".hero__mtn", stage);
-  const all = $(".mtn__all", svg);
-  const ridge = $(".mtn__ridge", svg);
-  const contourG = $(".mtn__contours", svg);
+  const city = $(".hero__city", stage);
+  const m = buildMountain(svg);
+  buildCity(city);
   const summit = $(".mtn__summit", svg);
-  const ring = $(".sum__ring", svg);
   const dot = $(".sum__dot", svg);
+  const ring = $(".sum__ring", svg);
   const label = $(".sum__label", svg);
   const tick = $(".sum__tick", svg);
+  // en pantallas angostas la etiqueta va a la izquierda de la cumbre
+  if (window.innerWidth < 760) {
+    label.setAttribute("transform", "translate(-14 -62)");
+    label.setAttribute("text-anchor", "end");
+  }
+  const brand = $(".hero__brand", stage);
+  const word = $(".hl-word", stage);
   const letters = $$(".hl-word span", stage);
   const tag = $(".hero__tag", stage);
   const meta = $(".hero__meta", stage);
   const altNum = $(".hero__alt b", stage);
   const foot = $(".hero__foot", stage);
-  const fade = $(".hero__fade", stage);
   const nav = $(".nav");
   const bar = $(".navbar-bg");
   const setNav = (on) => { nav.classList.toggle("is-on", on); bar.classList.toggle("is-on", on); };
-
-  // Montaña: línea principal + curvas de nivel debajo
-  ridge.setAttribute("d", ridgePath(RIDGE));
-  const LAYERS = 9;
-  const contours = Array.from({ length: LAYERS }, (_, n) => {
-    const i = n + 1;
-    const k = 1 - i * 0.085;
-    const pts = RIDGE.map(([x, y]) => [x + Math.sin(x / 140 + i) * 4, GROUND - (GROUND - y) * k + i * 7]);
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    p.setAttribute("d", ridgePath(pts));
-    p.setAttribute("pathLength", "1");
-    p.style.opacity = (0.55 - i * 0.045).toFixed(2);
-    contourG.appendChild(p);
-    return p;
-  });
-  ridge.setAttribute("pathLength", "1");
-
-  summit.setAttribute("transform", `translate(${SUMMIT[0]} ${SUMMIT[1]})`);
-
   const fmt = (n) => Math.round(n).toLocaleString("es-BO");
 
   if (!hasGsap || reduceMotion) {
+    stage.classList.add("is-still");
     setNav(true);
     return;
   }
 
-  /* ---------- Entrada (tranquila, sin destellos) ---------- */
-  gsap.set([ridge, ...contours], { strokeDasharray: 1, strokeDashoffset: 1 });
+  // el menú aparece cuando la página ya está debajo
+
+  /* ---------- Entrada ---------- */
+  gsap.set([m.ridge, ...m.contours, ...m.farPaths], { strokeDasharray: 1, strokeDashoffset: 1 });
+  gsap.set(m.snow, { autoAlpha: 0, y: -10 });
+  gsap.set(m.crev, { autoAlpha: 0 });
+  gsap.set(m.stars, { autoAlpha: 0 });
+  gsap.set(city, { yPercent: 40, autoAlpha: 0 });
   gsap.set(letters, { yPercent: 110 });
   gsap.set([tag, meta, foot, label, tick], { autoAlpha: 0 });
   gsap.set(dot, { scale: 0, transformOrigin: "50% 50%" });
-  gsap.set(ring, { scale: 1, opacity: 0, transformOrigin: "50% 50%" });
+  gsap.set(ring, { opacity: 0, transformOrigin: "50% 50%" });
 
-  const intro = gsap.timeline({ delay: 0.3, defaults: { ease: "power2.inOut" } });
-  intro.to(ridge, { strokeDashoffset: 0, duration: 2.4 }, 0)
-    .to(contours, { strokeDashoffset: 0, duration: 2.6, stagger: 0.12 }, 0.35)
-    .to(meta, { autoAlpha: 1, duration: 1 }, 0.6)
-    .to(dot, { scale: 1, duration: 0.6, ease: "back.out(2)" }, 1.55)
-    .fromTo(tick, { scaleY: 0, transformOrigin: "50% 100%" }, { autoAlpha: 1, scaleY: 1, duration: 0.6, ease: "power3.out" }, 1.7)
-    .fromTo(label, { x: -8 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "power3.out" }, 1.85)
-    .to(letters, { yPercent: 0, duration: 1.1, stagger: 0.06, ease: "expo.out" }, 2.0)
-    .to(tag, { autoAlpha: 1, duration: 1 }, 2.7)
-    .to(foot, { autoAlpha: 1, duration: 1 }, 2.9);
+  const intro = gsap.timeline({ delay: 0.25, defaults: { ease: "power2.inOut" } });
+  intro.to(m.stars, { autoAlpha: 1, duration: 2 }, 0)
+    .to(m.farPaths, { strokeDashoffset: 0, duration: 2.2, stagger: 0.2 }, 0)
+    .to(m.ridge, { strokeDashoffset: 0, duration: 2.4 }, 0.2)
+    .to(m.snow, { autoAlpha: 1, y: 0, duration: 1.6, ease: "power2.out" }, 1.5)
+    .to(m.crev, { autoAlpha: 1, duration: 1.2 }, 2.0)
+    .to(m.contours, { strokeDashoffset: 0, duration: 2.2, stagger: 0.12 }, 0.6)
+    .to(city, { yPercent: 0, autoAlpha: 1, duration: 1.8, ease: "power3.out" }, 1.2)
+    .to(meta, { autoAlpha: 1, duration: 1 }, 0.8)
+    .to(dot, { scale: 1, duration: 0.6, ease: "back.out(2)" }, 2.3)
+    .fromTo(tick, { scaleY: 0, transformOrigin: "50% 100%" }, { autoAlpha: 1, scaleY: 1, duration: 0.6, ease: "power3.out" }, 2.4)
+    .fromTo(label, { x: -8 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: "power3.out" }, 2.5)
+    .to(letters, { yPercent: 0, duration: 1.1, stagger: 0.06, ease: "expo.out" }, 2.5)
+    .to(tag, { autoAlpha: 1, duration: 1 }, 3.2)
+    .to(foot, { autoAlpha: 1, duration: 1 }, 3.4);
 
-  // la cumbre "respira" cada pocos segundos
-  gsap.timeline({ repeat: -1, repeatDelay: 2.6, delay: 2.4 })
+  gsap.timeline({ repeat: -1, repeatDelay: 2.6, delay: 3 })
     .fromTo(ring, { scale: 1, opacity: 0.7 }, { scale: 6, opacity: 0, duration: 2.2, ease: "power2.out" });
 
   /* ---------- Profundidad con el mouse ---------- */
   if (finePointer) {
-    const movers = contours.map((p, i) => gsap.quickTo(p, "x", { duration: 1.4, ease: "power3.out" }));
-    const ridgeX = gsap.quickTo(ridge, "x", { duration: 1.4, ease: "power3.out" });
+    const q = (t, p) => gsap.quickTo(t, p, { duration: 1.6, ease: "power3.out" });
+    const farX = q(m.far, "x"), mtnX = q(m.all, "x"), cityX = q(city, "x");
+    const cityY = q(city, "y"), mtnY = q(m.all, "y");
     stage.addEventListener("pointermove", (e) => {
+      if (window.scrollY > 20) return;
       const nx = e.clientX / window.innerWidth - 0.5;
-      ridgeX(nx * -6);
-      movers.forEach((m, i) => m(nx * -(8 + i * 4)));
+      const ny = e.clientY / window.innerHeight - 0.5;
+      farX(nx * -6); mtnX(nx * -14); mtnY(ny * -6);
+      cityX(nx * -36); cityY(ny * -10);
     });
   }
 
-  /* ---------- Scroll: subimos a la cumbre ---------- */
+  /* ---------- Scroll: HIGHLINE sube a la cima ---------- */
+  // medimos sin transformación: el pie del logo queda justo sobre la cumbre
+  let tgt = null;
+  const measure = () => {
+    const prev = word.style.transform;
+    word.style.transform = "none";
+    const s = dot.getBoundingClientRect();
+    const b = word.getBoundingClientRect();
+    word.style.transform = prev;
+    const w = window.innerWidth < 760 ? 130 : 210;
+    tgt = {
+      x: s.left + s.width / 2 - (b.left + b.width / 2),
+      y: s.top + s.height / 2 - 12 - b.bottom,
+      s: w / b.width,
+    };
+    return tgt;
+  };
+  const target = () => tgt || measure();
+  ScrollTrigger.addEventListener("refreshInit", () => (tgt = null));
+  gsap.set(word, { transformOrigin: "50% 100%" });
   const alt = { v: 3640 };
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
       trigger: hero,
       start: "top top",
-      end: () => `+=${window.innerHeight * 1.5}`,
+      end: () => `+=${window.innerHeight * 1.6}`,
       pin: true,
-      scrub: 0.6,
+      scrub: 0.7,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onUpdate: (self) => setNav(self.progress > 0.85),
       onLeave: () => setNav(true),
       onEnterBack: () => setNav(false),
     },
   });
-  tl.to(alt, { v: 6438, duration: 0.75, ease: "power1.inOut", onUpdate: () => (altNum.textContent = fmt(alt.v)) }, 0)
-    .to(all, { scale: 1.45, svgOrigin: `${SUMMIT[0]} ${SUMMIT[1]}`, y: 60, duration: 0.85, ease: "power1.inOut" }, 0)
-    .to(letters, { yPercent: -110, duration: 0.3, stagger: 0.02, ease: "power2.in" }, 0.08)
-    .to([tag, foot], { autoAlpha: 0, duration: 0.15 }, 0.05);
-  contours.forEach((p, i) => {
-    tl.to(p, { y: (i + 1) * 26, opacity: 0, duration: 0.7, ease: "power1.in" }, 0.05);
-  });
-  tl.to(fade, { opacity: 1, duration: 0.2 }, 0.8).set({}, {}, 1);
+  tl.to(alt, { v: 6438, duration: 0.7, ease: "power1.inOut", onUpdate: () => (altNum.textContent = fmt(alt.v)) }, 0)
+    .to([tag, foot], { autoAlpha: 0, duration: 0.1 }, 0)
+    .to([label, tick], { autoAlpha: 0, duration: 0.12 }, 0.35)
+    .to(word, { x: () => target().x, y: () => target().y, scale: () => target().s, duration: 0.7, ease: "power2.inOut" }, 0)
+    // cámara: capas a distinta velocidad
+    .to(m.all, { scale: 1.18, svgOrigin: `${SUMMIT[0]} ${SUMMIT[1]}`, duration: 0.7, ease: "power1.inOut" }, 0)
+    .to(m.far, { y: 30, duration: 0.7 }, 0)
+    .to(city, { yPercent: 55, scale: 1.15, transformOrigin: "50% 100%", duration: 0.7, ease: "power1.in" }, 0)
+    .to(m.stars, { y: 24, duration: 0.7 }, 0);
+  m.contours.forEach((p, i) => tl.to(p, { y: (i + 1) * 14, duration: 0.7, ease: "power1.inOut" }, 0));
+  // llega a la cima: un pulso y una pausa antes de bajar
+  tl.fromTo(ring, { scale: 1, opacity: 0.9 }, { scale: 8, opacity: 0, duration: 0.2 }, 0.7)
+    .set({}, {}, 1);
 }
 
 /* ---- Franja de texto ---- */

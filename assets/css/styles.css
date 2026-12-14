@@ -979,3 +979,49 @@ html:not(.js) .navbar-bg { opacity: 1; }
   .sum__name { font-size: 22px; }
   .sum__h { font-size: 20px; }
 }
+
+/* ================= v11: Illimani con profundidad ================= */
+.hero__mtn { top: 4%; height: 58%; }
+.mtn__far path {
+  fill: none; stroke: var(--white); stroke-width: 1; opacity: .28;
+  stroke-linejoin: round; vector-effect: non-scaling-stroke;
+}
+.mtn__snow { stroke: none; }
+.mtn__crevasses path {
+  fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 1;
+  stroke-linecap: round; vector-effect: non-scaling-stroke;
+}
+.mtn__stars circle,
+.city__lights circle {
+  fill: var(--white);
+  opacity: var(--o);
+  animation: twinkle 4.5s ease-in-out var(--d) infinite;
+}
+.city__lights circle.is-blue { fill: var(--accent); }
+@keyframes twinkle {
+  0%, 100% { opacity: var(--o); }
+  50% { opacity: calc(var(--o) * .35); }
+}
+.hero__city {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  width: 100%; height: 34%;
+  overflow: visible;
+}
+.city__back { fill: #050506; stroke: rgba(255, 255, 255, .14); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.city__front { fill: var(--black); stroke: rgba(255, 255, 255, .26); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hero__brand { z-index: 2; }
+.hl-word { will-change: transform; }
+
+/* sin movimiento: todo visible y quieto */
+.hero__stage.is-still .mtn__stars circle,
+.hero__stage.is-still .city__lights circle { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mtn__stars circle, .city__lights circle { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .hero__mtn { top: 10%; height: 48%; }
+  .hero__city { height: 30%; }
+}
+.mtn__body { fill: var(--black); stroke: none; }
+.mtn__crevasses path { stroke: rgba(255, 255, 255, .2); }
