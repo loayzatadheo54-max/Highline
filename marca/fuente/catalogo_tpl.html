@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HIGHLINE · Catálogo y cotizador</title>
+<script>
+/* =====================================================================
+   DATOS DEL CATÁLOGO: edita aquí precios, opciones y paquetes.
+   No hace falta tocar nada más del archivo.
+
+   - "unico":   lo que se paga una sola vez (Bs)
+   - "mensual": lo que se paga cada mes (Bs)
+   - Para agregar una opción, copia una línea parecida y cambia el
+     id (que no se repita), el nombre y los precios.
+   ===================================================================== */
+const DATA = {
+  moneda: "Bs",
+  validezDias: 15,
+  whatsapp: [
+    { nombre: "Matheo", numero: "59177236875" },
+    { nombre: "Mateo",  numero: "59175818912" }
+  ],
+
+  /* 1) APP DE GESTIÓN MODULAR */
+  app: {
+    titulo: "App de gestión",
+    bajada: "Tu negocio ordenado en una sola app. Empiezas con el Plan Básico y le sumas solo las funciones que necesitas.",
+    basico: { id: "app-basico", nombre: "Plan Básico", unico: 500,
+              incluye: ["Flujo de caja", "Inventario", "Registro de ventas"] },
+    precioFuncion: { unico: 100 },           // precio de cada función extra
+    funciones: [
+      // grupo, id, nombre, detalle
+      { grupo: "Ventas",     id: "f-cotiz",     nombre: "Cotizaciones y notas de venta", detalle: "Con tu logo, listas para enviar en PDF." },
+      { grupo: "Ventas",     id: "f-pos",       nombre: "Punto de venta", detalle: "Cobra rápido en caja, con efectivo, QR o tarjeta." },
+      { grupo: "Ventas",     id: "f-factura",   nombre: "Facturación", detalle: "Emite y registra tus facturas desde la app." },
+      { grupo: "Ventas",     id: "f-pedidos",   nombre: "Pedidos por WhatsApp e Instagram", detalle: "Todos los pedidos de redes en una sola bandeja." },
+      { grupo: "Ventas",     id: "f-envios",    nombre: "Control de envíos", detalle: "Estado de cada entrega, repartidor y cobro." },
+      { grupo: "Ventas",     id: "f-catalogo",  nombre: "Catálogo online", detalle: "Tus productos en un link para compartir." },
+      { grupo: "Ventas",     id: "f-devol",     nombre: "Devoluciones y cambios", detalle: "Registra cambios sin descuadrar el inventario." },
+      { grupo: "Clientes",   id: "f-crm",       nombre: "Clientes (CRM)", detalle: "Historial, datos y compras de cada cliente." },
+      { grupo: "Clientes",   id: "f-agenda",    nombre: "Agenda de citas y reservas", detalle: "Calendario de turnos para servicios." },
+      { grupo: "Clientes",   id: "f-fidel",     nombre: "Puntos y fidelización", detalle: "Premia a los clientes que vuelven." },
+      { grupo: "Clientes",   id: "f-record",    nombre: "Recordatorios automáticos", detalle: "Avisos por WhatsApp de citas, pagos o pedidos." },
+      { grupo: "Inventario", id: "f-stock",     nombre: "Alertas de stock mínimo", detalle: "Te avisa antes de que se acabe un producto." },
+      { grupo: "Inventario", id: "f-talla",     nombre: "Inventario por talla y color", detalle: "Ideal para ropa y calzado." },
+      { grupo: "Inventario", id: "f-recetas",   nombre: "Costeo de recetas", detalle: "Costo real de cada plato o producto elaborado." },
+      { grupo: "Inventario", id: "f-proveed",   nombre: "Proveedores y compras", detalle: "Órdenes de compra y deudas con proveedores." },
+      { grupo: "Inventario", id: "f-codigos",   nombre: "Códigos de barras y QR", detalle: "Genera etiquetas y escanea desde el celular." },
+      { grupo: "Inventario", id: "f-venc",      nombre: "Lotes y vencimientos", detalle: "Controla fechas de caducidad por lote." },
+      { grupo: "Finanzas",   id: "f-cuentas",   nombre: "Cuentas por cobrar y pagar", detalle: "Quién te debe, a quién debes y cuándo." },
+      { grupo: "Finanzas",   id: "f-gastos",    nombre: "Control de gastos", detalle: "Gastos fijos y variables por categoría." },
+      { grupo: "Finanzas",   id: "f-reportes",  nombre: "Reportes y gráficos avanzados", detalle: "Ventas, ganancias y productos estrella." },
+      { grupo: "Finanzas",   id: "f-moneda",    nombre: "Bolivianos y dólares", detalle: "Precios y caja en Bs y USD con tipo de cambio." },
+      { grupo: "Equipo",     id: "f-personal",  nombre: "Personal", detalle: "Turnos, asistencia y sueldos." },
+      { grupo: "Equipo",     id: "f-comision",  nombre: "Comisiones de vendedores", detalle: "Calcula lo que gana cada vendedor." },
+      { grupo: "Equipo",     id: "f-usuarios",  nombre: "Usuarios adicionales con permisos", detalle: "Cada persona ve solo lo que le toca." },
+      { grupo: "Equipo",     id: "f-sucursal",  nombre: "Varias sucursales", detalle: "Inventario y ventas de cada local por separado." },
+      { grupo: "Equipo",     id: "f-tecnico",   nombre: "Órdenes de trabajo", detalle: "Para talleres y servicio técnico: estado de cada equipo." },
+      { grupo: "Sistema",    id: "f-backup",    nombre: "Copias de seguridad automáticas", detalle: "Tu información respaldada todos los días." },
+      { grupo: "Sistema",    id: "f-export",    nombre: "Exportar a Excel o PDF", detalle: "Descarga cualquier lista o reporte." },
+      { grupo: "Sistema",    id: "f-movil",     nombre: "App para celular", detalle: "Instálala en Android y iPhone." }
+    ],
+    mantenimiento: { id: "app-mant", nombre: "Mantenimiento y actualizaciones", detalle: "Soporte, mejoras y correcciones todos los meses.", mensual: 100 }
+  },
+
+  /* 2) CONTENIDO: se elige un paquete mensual */
+  contenido: {
+    titulo: "Contenido",
+    bajada: "Videos, publicaciones y animaciones. Elige cuántas piezas al mes y repártelas como quieras.",
+    paquetes: [
+      { id: "c-4",  piezas: 4,  mensual: 480 },
+      { id: "c-8",  piezas: 8,  mensual: 920 },
+      { id: "c-12", piezas: 12, mensual: 1320 },
+      { id: "c-20", piezas: 20, mensual: 2200 },
+      { id: "c-30", piezas: 30, mensual: 3150 },
+      { id: "c-40", piezas: 40, mensual: 4000 }
+    ],
+    extras: [
+      { id: "cx-redes",  nombre: "Manejo de redes", detalle: "Publicamos por ti y respondemos comentarios y mensajes.", mensual: 600 },
+      { id: "cx-ads",    nombre: "Publicidad pagada en Meta y TikTok", detalle: "Armamos y optimizamos tus anuncios. La inversión en anuncios va aparte.", mensual: 400 },
+      { id: "cx-guion",  nombre: "Guiones y estrategia", detalle: "Ideas, guiones y calendario de publicaciones.", mensual: 150 },
+      { id: "cx-fotos",  nombre: "Sesión de fotos", detalle: "Fotos profesionales de tus productos o local.", unico: 350 }
+    ]
+  },
+
+  /* 3) PÁGINAS WEB: se elige una opción */
+  web: {
+    titulo: "Páginas web",
+    bajada: "Una página rápida, moderna y hecha para vender, lista para celular.",
+    opciones: [
+      { id: "w-crea",  nombre: "Creación", detalle: "Diseño y desarrollo de tu página.", unico: 2000 },
+      { id: "w-dom",   nombre: "Creación + dominio", detalle: "Tu página con dirección propia (tunegocio.com).", unico: 2800 },
+      { id: "w-full",  nombre: "Creación + dominio + mantenimiento", detalle: "Además, cambios, soporte y hosting todos los meses.", unico: 2800, mensual: 300, recomendado: true }
+    ],
+    extras: [
+      { id: "wx-tienda", nombre: "Tienda online", detalle: "Carrito y pagos por QR o transferencia.", unico: 1200 },
+      { id: "wx-pagina", nombre: "Página adicional", detalle: "Una sección o página más dentro de tu web.", unico: 300 },
+      { id: "wx-blog",   nombre: "Blog", detalle: "Publica noticias y artículos tú mismo.", unico: 400 },
+      { id: "wx-correo", nombre: "Correo corporativo", detalle: "Hasta 3 cuentas tipo hola@tunegocio.com.", mensual: 50 },
+      { id: "wx-seo",    nombre: "Posicionamiento en Google (SEO)", detalle: "Optimización mensual para que te encuentren.", mensual: 300 }
+    ]
+  },
+
+  /* PAQUETES ARMADOS: lista de ids que se marcan al tocar el paquete */
+  paquetes: [
+    { id: "p-despegue", nombre: "Despegue", para: "Para emprendedores que recién empiezan",
+      items: ["w-dom", "c-4"] },
+    { id: "p-ascenso",  nombre: "Ascenso",  para: "Para negocios que quieren crecer", destacado: true,
+      items: ["w-full", "c-12", "app-basico"] },
+    { id: "p-cumbre",   nombre: "Cumbre",   para: "Para empresas que van por todo",
+      items: ["w-full", "c-20", "app-basico", "f-cotiz", "f-crm", "f-reportes", "f-pedidos", "f-stock", "app-mant"] }
+  ]
+};
+</script>
+<link rel="icon" href="{{FAV}}">
+<style>
+{{FONTCSS}}
+:root{--c:#2B3BFF;--c2:#1F2DE0;--k:#000;--w:#fff;--g1:#f5f5f7;--g2:#e3e3e6;--g3:#6e6e73;--g4:#2c2c2e;
+--arimo:"Arimo",Arial,Helvetica,sans-serif;--bebas:"Bebas Neue",Impact,sans-serif;--side:380px;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--arimo);background:#fff;color:#000;-webkit-font-smoothing:antialiased;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+.num{font-family:var(--bebas);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.ttl{display:block;height:auto;fill:currentColor}
+.ttl-fb{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;font-size:64px;line-height:1}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:40;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:14px clamp(18px,4vw,48px);border-bottom:1px solid #1c1c1e}
+.top .logo{height:30px;width:auto;display:block}
+.top nav{display:flex;gap:26px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.top nav a{color:#a1a1a6;text-decoration:none;transition:color .2s}
+.top nav a:hover{color:#fff}
+
+/* portada */
+.hero{background:#000;color:#fff;position:relative;overflow:hidden;padding:clamp(56px,9vw,120px) clamp(18px,4vw,48px) 0}
+.hero h1{position:relative;z-index:2;max-width:980px}
+.hero h1 .ttl{width:min(100%,760px)}
+.hero p{position:relative;z-index:2;max-width:560px;color:#a1a1a6;font-size:clamp(16px,1.6vw,19px);margin-top:22px}
+.hero .mtn{display:block;width:100%;height:auto;margin-top:-4vw;opacity:.9}
+.hero .mtn path.r{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s .2s cubic-bezier(.6,0,.2,1) forwards}
+.hero .mtn path.k{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s .5s ease-out forwards}
+.hero .mtn circle{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .6s 2.2s cubic-bezier(.3,1.8,.5,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+.steps{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.steps span{border:1px solid #3a3a3c;border-radius:999px;padding:8px 14px;font-size:13px;color:#d1d1d6}
+.steps b{color:var(--c);margin-right:6px;font-family:var(--bebas);font-weight:400;font-size:16px}
+
+/* diseño general */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) var(--side);gap:clamp(24px,3vw,48px);padding:0 clamp(18px,4vw,48px);max-width:1440px;margin:0 auto}
+main{min-width:0}
+.sec{padding:clamp(56px,7vw,96px) 0 20px;scroll-margin-top:60px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+.sec-n{font-family:var(--bebas);font-size:22px;color:var(--c);letter-spacing:.06em}
+.sec h2{margin-top:4px}
+.sec h2 .ttl{height:clamp(54px,7.2vw,104px);width:auto;max-width:100%}
+.sec .bajada{color:var(--g3);max-width:620px;font-size:17px;margin:10px 0 30px}
+.sub{font-family:var(--bebas);font-size:26px;letter-spacing:.04em;margin:38px 0 14px;display:flex;align-items:center;gap:12px}
+.sub small{font-family:var(--arimo);font-size:13px;color:var(--g3);letter-spacing:0}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.1,1),transform .8s cubic-bezier(.2,.7,.1,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* paquetes armados */
+.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pack{position:relative;text-align:left;border-radius:var(--r);padding:26px 24px 22px;background:#000;color:#fff;display:flex;flex-direction:column;gap:6px;
+  transition:transform .35s cubic-bezier(.2,.7,.1,1),box-shadow .35s;min-height:300px;overflow:hidden}
+.pack:hover{transform:translateY(-6px);box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
+.pack.hot{background:var(--c)}
+.pack .tag{position:absolute;top:18px;right:18px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fff;color:var(--c);padding:5px 10px;border-radius:999px;font-weight:700}
+.pack h3{font-family:var(--bebas);font-weight:400;font-size:44px;line-height:1;letter-spacing:.02em}
+.pack .para{font-size:14px;color:rgba(255,255,255,.7)}
+.pack ul{list-style:none;margin:14px 0 16px;font-size:14px;display:grid;gap:6px}
+.pack li{display:flex;gap:8px}
+.pack li::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;margin-top:7px;flex:none;opacity:.6}
+.pack .pr{margin-top:auto;display:flex;gap:18px;align-items:flex-end;border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+.pack .pr div{display:flex;flex-direction:column}
+.pack .pr small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.pack .pr b{font-family:var(--bebas);font-weight:400;font-size:30px;line-height:1}
+.pack .go{margin-top:14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.pack .go i{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-style:normal;transition:all .3s}
+.pack:hover .go i{background:#fff;color:#000;border-color:#fff}
+.pack.on{outline:3px solid #000;outline-offset:3px}
+.pack.hot.on{outline-color:var(--c)}
+
+/* tarjetas seleccionables */
+.opt{position:relative;display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--g2);border-radius:18px;padding:18px;background:#fff;
+  transition:border-color .2s,background .2s,transform .25s,box-shadow .25s}
+.opt:hover{border-color:#000;transform:translateY(-2px)}
+.opt .box{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid #c7c7cc;display:grid;place-items:center;transition:all .2s;margin-top:1px}
+.opt.radio .box{border-radius:50%}
+.opt .box svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.6,.5,1)}
+.opt.on{border-color:var(--c);background:#f3f4ff;box-shadow:0 0 0 1px var(--c) inset}
+.opt.on .box{background:var(--c);border-color:var(--c)}
+.opt.on .box svg{opacity:1;transform:none}
+.opt .t{flex:1;min-width:0}
+.opt .t b{display:block;font-size:15.5px;line-height:1.3}
+.opt .t span{display:block;font-size:13.5px;color:var(--g3);margin-top:4px}
+.opt .p{flex:none;text-align:right;font-family:var(--bebas);font-size:22px;line-height:1.05;white-space:nowrap}
+.opt .p small{display:block;font-family:var(--arimo);font-size:11px;color:var(--g3);letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.flash{animation:flash .6s}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(43,59,255,.5)}100%{box-shadow:0 0 0 14px rgba(43,59,255,0)}}
+
+/* app: plan básico */
+.base{display:grid;grid-template-columns:1.1fr 1fr;border-radius:var(--r);overflow:hidden;background:#000;color:#fff}
+.base-l{padding:30px 28px;display:flex;flex-direction:column;gap:10px}
+.base-l h3{font-family:var(--bebas);font-weight:400;font-size:46px;line-height:1}
+.base-l .big{font-family:var(--bebas);font-size:64px;line-height:.9}
+.base-l .big small{font-size:22px;color:#a1a1a6;margin-left:6px}
+.base-l ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.base-l li{border:1px solid #3a3a3c;border-radius:999px;padding:6px 12px;font-size:13px}
+.base-r{background:var(--c);padding:30px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;position:relative;overflow:hidden}
+.base-r p{font-size:15px;max-width:300px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;color:#000;border-radius:999px;padding:8px 8px 8px 20px;font-weight:700;font-size:15px;position:relative;z-index:2}
+.sw{width:56px;height:32px;border-radius:999px;background:#d1d1d6;position:relative;transition:background .25s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.toggle.on .sw{background:#000}
+.toggle.on .sw::after{transform:translateX(24px)}
+.serp{position:absolute;right:-24px;top:-30px;width:130px;opacity:.22;z-index:0}
+.base-r p{position:relative;z-index:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.chip{border:1.5px solid var(--g2);border-radius:999px;padding:7px 14px;font-size:13px;transition:all .2s}
+.chip:hover{border-color:#000}
+.chip.on{background:#000;color:#fff;border-color:#000}
+.fn-count{margin-left:auto;font-family:var(--arimo);font-size:13px;color:var(--g3)}
+.opt.hide{display:none}
+
+/* contenido */
+.cpacks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cp{position:relative;border:1.5px solid var(--g2);border-radius:20px;padding:20px 18px 18px;text-align:left;background:#fff;display:flex;flex-direction:column;gap:2px;
+  transition:all .25s;overflow:hidden}
+.cp:hover{border-color:#000;transform:translateY(-3px)}
+.cp .n{font-family:var(--bebas);font-size:64px;line-height:.9}
+.cp .n small{font-size:20px;margin-left:4px;color:var(--g3)}
+.cp .m{font-family:var(--bebas);font-size:28px;margin-top:8px}
+.cp .m small{font-size:15px;color:var(--g3)}
+.cp .pp{font-size:13px;color:var(--g3)}
+.cp .save{position:absolute;top:16px;right:16px;font-size:12px;font-weight:700;background:#000;color:#fff;border-radius:999px;padding:4px 9px}
+.cp .bar{height:4px;border-radius:4px;background:var(--g1);margin-top:12px;overflow:hidden}
+.cp .bar i{display:block;height:100%;background:var(--c);transform-origin:0 50%;transition:transform .6s cubic-bezier(.2,.7,.1,1)}
+.cp.on{background:#000;color:#fff;border-color:#000}
+.cp.on .n small,.cp.on .m small,.cp.on .pp{color:#a1a1a6}
+.cp.on .save{background:var(--c)}
+.cp.on .bar{background:#2c2c2e}
+.cp .chk{position:absolute;right:16px;bottom:16px;width:26px;height:26px;border-radius:50%;background:var(--c);display:grid;place-items:center;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.cp.on .chk{transform:scale(1)}
+.cp .chk svg{width:14px}
+
+/* web */
+.wopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wo{position:relative;border:1.5px solid var(--g2);border-radius:20px;padding:22px 20px;text-align:left;background:#fff;display:flex;flex-direction:column;gap:8px;transition:all .25s}
+.wo:hover{border-color:#000;transform:translateY(-3px)}
+.wo b{font-size:17px}
+.wo span{font-size:13.5px;color:var(--g3)}
+.wo .pr{margin-top:auto;padding-top:14px;font-family:var(--bebas);font-size:40px;line-height:1}
+.wo .pr small{font-size:20px;color:var(--g3)}
+.wo .rec{position:absolute;top:-12px;left:20px;background:var(--c);color:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.wo.reco{border-color:var(--c)}
+.wo.on{background:var(--c);border-color:var(--c);color:#fff}
+.wo.on span,.wo.on .pr small{color:rgba(255,255,255,.75)}
+.wo.on .rec{background:#000}
+.wo .chk{position:absolute;right:16px;top:16px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.wo.on .chk{transform:scale(1)}
+.wo .chk svg{width:14px}
+.wo .chk path{stroke:var(--c)}
+.web-mock{margin-top:14px;height:56px;border-radius:10px;border:1.5px solid currentColor;opacity:.25;position:relative;overflow:hidden}
+.web-mock::before{content:"";position:absolute;left:8px;top:8px;width:30%;height:6px;border-radius:3px;background:currentColor}
+.web-mock::after{content:"";position:absolute;left:8px;right:8px;bottom:8px;height:22px;border-radius:5px;background:currentColor;opacity:.5}
+
+/* resumen */
+.side{position:relative}
+.sum{position:sticky;top:84px;margin-top:clamp(56px,7vw,96px);background:#000;color:#fff;border-radius:26px;padding:24px 22px 22px;display:flex;flex-direction:column;max-height:calc(100vh - 104px)}
+.sum-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sum-h h3{font-family:var(--bebas);font-weight:400;font-size:30px;letter-spacing:.03em;line-height:1}
+.sum-h .clr{font-size:12px;color:#a1a1a6;text-decoration:underline;text-underline-offset:3px}
+.sum-h .x{display:none}
+.lines{list-style:none;margin:16px 0 8px;overflow:auto;flex:1;min-height:60px;display:flex;flex-direction:column;gap:2px;scrollbar-width:thin;scrollbar-color:#3a3a3c transparent}
+.lines .gh{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:700;margin-top:10px;filter:brightness(1.6)}
+.lines li.it{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:6px 0;border-bottom:1px solid #1c1c1e;animation:in .35s ease}
+.lines li.it span{color:#d1d1d6}
+.lines li.it b{white-space:nowrap;font-weight:400;font-family:var(--bebas);font-size:17px;letter-spacing:.02em}
+.lines li.it>span:last-child{display:flex;align-items:flex-start;white-space:nowrap}
+.lines li.it button{color:#6e6e73;margin-left:6px;font-size:16px;line-height:1}
+.lines li.it button:hover{color:#fff}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}}
+.empty{color:#6e6e73;font-size:14px;padding:18px 0;text-align:center;border:1px dashed #3a3a3c;border-radius:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tot div{background:#1c1c1e;border-radius:16px;padding:12px 14px}
+.tot div.m{background:var(--c)}
+.tot small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#a1a1a6}
+.tot .m small{color:rgba(255,255,255,.8)}
+.tot b{display:block;font-family:var(--bebas);font-weight:400;font-size:34px;line-height:1.05;margin-top:2px}
+.tot b em{font-style:normal;font-size:16px;margin-left:3px;opacity:.75}
+.client{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.client input{width:100%;background:#1c1c1e;border:1px solid #2c2c2e;border-radius:12px;padding:11px 12px;font-size:14px;color:#fff;outline:none;transition:border-color .2s}
+.client input:focus{border-color:var(--c)}
+.client input::placeholder{color:#6e6e73}
+.acts{display:grid;gap:8px;margin-top:12px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#000;border-radius:999px;padding:13px 16px;font-weight:700;font-size:14.5px;transition:transform .2s,background .2s}
+.wa:hover{transform:translateY(-2px)}
+.wa svg{width:18px;height:18px}
+.wa-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wa-row .wa{padding:12px 10px;font-size:13.5px}
+.wa-lbl{font-size:12px;color:#a1a1a6;text-align:center}
+.pdf{display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #3a3a3c;color:#fff;border-radius:999px;padding:12px 16px;font-weight:700;font-size:14px;transition:border-color .2s}
+.pdf:hover{border-color:#fff}
+.pdf svg{width:16px;height:16px}
+.note{font-size:11.5px;color:#6e6e73;margin-top:10px;text-align:center}
+.wa[disabled],.pdf[disabled]{opacity:.35;pointer-events:none}
+
+/* barra inferior en celular */
+.mbar{display:none}
+
+footer{background:#000;color:#a1a1a6;margin-top:80px;padding:40px clamp(18px,4vw,48px) 60px;font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
+footer .logo{height:44px;width:auto}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#000;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;transition:all .35s;z-index:90;pointer-events:none;border:1px solid #2c2c2e}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* documento para PDF */
+#doc{display:none}
+
+@media (max-width:1100px){
+  .packs{grid-template-columns:1fr}
+  .pack{min-height:0}
+  .grid3,.cpacks,.wopts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wo.reco{grid-column:1/-1}
+}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .top nav{display:none}
+  .side{position:static}
+  .sum{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;border-radius:24px 24px 0 0;max-height:88vh;z-index:60;transform:translateY(105%);
+    transition:transform .45s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(22px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.4)}
+  .sum.open{transform:none}
+  .sum-h .x{display:block;font-size:26px;line-height:1;color:#a1a1a6;padding:0 4px}
+  .veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s}
+  .veil.on{opacity:1;pointer-events:auto}
+  .mbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;background:#000;color:#fff;border-radius:20px;
+    padding:10px 10px 10px 16px;align-items:center;gap:12px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+  .mbar .v{display:flex;gap:16px;flex:1;min-width:0}
+  .mbar small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#a1a1a6}
+  .mbar b{font-family:var(--bebas);font-weight:400;font-size:24px;line-height:1}
+  .mbar .m b{color:#8f99ff}
+  .mbar button{background:var(--c);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;white-space:nowrap;position:relative}
+  .mbar .cnt{position:absolute;top:-7px;right:-7px;background:#fff;color:#000;min-width:22px;height:22px;border-radius:11px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+  .mbar.bump{animation:bump .4s}
+  @keyframes bump{40%{transform:translateY(-6px)}}
+  body{padding-bottom:96px}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);text-align:center;border-radius:16px}
+  footer{margin-top:40px}
+}
+@media (max-width:620px){
+  .grid2,.grid3,.cpacks,.wopts{grid-template-columns:1fr}
+  .cpacks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp .n{font-size:52px}
+  .base{grid-template-columns:1fr}
+  .opt{padding:15px}
+  .sec .bajada{font-size:15.5px}
+  .serp{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+  .hero .mtn path{stroke-dashoffset:0}
+}
+
+/* ---------- impresión / PDF ---------- */
+@page{size:A4;margin:14mm}
+@media print{
+  body{padding:0;background:#fff}
+  body>*:not(#doc){display:none!important}
+  #doc{display:block;color:#000;font-size:11pt}
+  #doc .dh{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:12px}
+  #doc .dh .logo{height:48px;width:auto}
+  #doc .dh .meta{text-align:right;font-size:9.5pt;color:#444;line-height:1.5}
+  #doc .dh .meta b{font-family:var(--bebas);font-weight:400;font-size:22pt;color:#000;display:block;line-height:1;letter-spacing:.02em}
+  #doc .cli{display:flex;gap:30px;margin:14px 0 6px;font-size:10pt}
+  #doc .cli small{display:block;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#6e6e73}
+  #doc table{width:100%;border-collapse:collapse;margin-top:10px}
+  #doc th{text-align:left;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#6e6e73;border-bottom:1px solid #000;padding:6px 4px;font-weight:700}
+  #doc th.r,#doc td.r{text-align:right;white-space:nowrap}
+  #doc td{padding:6px 4px;border-bottom:1px solid #e3e3e6;font-size:10pt;vertical-align:top}
+  #doc tr.g td{font-weight:700;color:#2B3BFF;border-bottom:0;padding-top:14px;font-size:9pt;letter-spacing:.08em;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #doc .tt{display:flex;gap:10px;margin-top:16px;break-inside:avoid}
+  #doc .tt div{flex:1;border:2px solid #000;border-radius:10px;padding:10px 14px}
+  #doc .tt div.m{background:#2B3BFF;border-color:#2B3BFF;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #doc .tt small{font-size:8pt;letter-spacing:.1em;text-transform:uppercase}
+  #doc .tt b{display:block;font-family:var(--bebas);font-weight:400;font-size:26pt;line-height:1.1}
+  #doc .fine{margin-top:18px;font-size:8.5pt;color:#444;line-height:1.5;break-inside:avoid}
+  #doc .df{margin-top:18px;border-top:1px solid #000;padding-top:8px;display:flex;justify-content:space-between;font-size:8.5pt;color:#444}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="#" aria-label="HIGHLINE">{{LOGO_W}}</a>
+  <nav><a href="#paquetes">Paquetes</a><a href="#app">App</a><a href="#contenido">Contenido</a><a href="#web">Web</a></nav>
+</header>
+
+<section class="hero">
+  <h1 aria-label="Catálogo de servicios">{{T_HERO}}</h1>
+  <p>Arma tu plan en minutos: marca lo que necesitas y mira al instante cuánto pagas una sola vez y cuánto al mes. Todos los precios están en bolivianos.</p>
+  <div class="steps"><span><b>1</b>Elige un paquete o arma el tuyo</span><span><b>2</b>Revisa tu total</span><span><b>3</b>Envíalo por WhatsApp o descárgalo en PDF</span></div>
+  {{MTN}}
+</section>
+
+<div class="wrap">
+  <main id="main"></main>
+  <aside class="side">
+    <div class="sum" id="sum" aria-label="Tu cotización">
+      <div class="sum-h"><h3>Tu cotización</h3><div><button class="clr" id="clr">Vaciar</button> <button class="x" id="close" aria-label="Cerrar">×</button></div></div>
+      <ul class="lines" id="lines"></ul>
+      <div class="tot">
+        <div><small>Pago único</small><b class="num" id="tU">0</b></div>
+        <div class="m"><small>Pago mensual</small><b class="num" id="tM">0</b></div>
+      </div>
+      <div class="client">
+        <input id="cName" placeholder="Tu nombre" autocomplete="name">
+        <input id="cBiz" placeholder="Tu negocio" autocomplete="organization">
+      </div>
+      <div class="acts">
+        <div class="wa-lbl">Enviar cotización por WhatsApp a:</div>
+        <div class="wa-row" id="waRow"></div>
+        <button class="pdf" id="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>Descargar o imprimir PDF</button>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+  </aside>
+</div>
+<div class="veil" id="veil"></div>
+<div class="mbar" id="mbar">
+  <div class="v"><div><small>Único</small><b class="num" id="mU">0 Bs</b></div><div class="m"><small>Mensual</small><b class="num" id="mM">0 Bs</b></div></div>
+  <button id="open">Ver cotización<span class="cnt" id="mC">0</span></button>
+</div>
+
+<footer>
+  {{LOGO_T}}
+  <div>La Paz, Bolivia · Precios en bolivianos (Bs)</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<div id="doc"></div>
+
+<script>
+const TITLES = {{TITLES}};
+const LOGO_DOC = {{LOGO_DOC_JSON}};
+const SERP = {{SERP_JSON}};
+</script>
+<script>
+(function () {
+  "use strict";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const M = DATA.moneda;
+  const CHECK = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
+  const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const money = n => fmt(n) + " " + M;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const title = (key, text) => TITLES[key] || '<span class="ttl-fb">' + esc(text) + "</span>";
+
+  /* ---------- catálogo: índice de todo lo que se puede elegir ---------- */
+  const A = DATA.app, C = DATA.contenido, W = DATA.web;
+  const ITEMS = {};   // id -> {nombre, unico, mensual, grupo, tipo}
+  const add = (o, grupo, extra) => { ITEMS[o.id] = Object.assign({ unico: o.unico || 0, mensual: o.mensual || 0, nombre: o.nombre, grupo }, extra || {}); };
+  add(A.basico, "App de gestión");
+  A.funciones.forEach(f => add(Object.assign({ unico: A.precioFuncion.unico || 0, mensual: A.precioFuncion.mensual || 0 }, f), "App de gestión", { fn: true }));
+  add(A.mantenimiento, "App de gestión");
+  C.paquetes.forEach(p => add(Object.assign({ nombre: "Paquete de " + p.piezas + " piezas al mes" }, p), "Contenido", { radio: "contenido" }));
+  C.extras.forEach(e => add(e, "Contenido"));
+  W.opciones.forEach(o => add(Object.assign({}, o, { nombre: "Página web: " + o.nombre }), "Páginas web", { radio: "web" }));
+  W.extras.forEach(e => add(e, "Páginas web"));
+  const ORDER = Object.keys(ITEMS);
+
+  /* ---------- estado ---------- */
+  let sel = new Set();
+  try { (JSON.parse(localStorage.getItem("hl-cot") || "[]")).forEach(id => ITEMS[id] && sel.add(id)); } catch (e) {}
+  const QNUM = "HL-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000);
+
+  /* ---------- pintar secciones ---------- */
+  const priceTag = o => {
+    const parts = [];
+    if (o.unico) parts.push(fmt(o.unico) + ' <small>' + M + ' único</small>');
+    if (o.mensual) parts.push((o.unico ? "+ " : "") + fmt(o.mensual) + ' <small>' + M + ' / mes</small>');
+    return parts.join("");
+  };
+  const optCard = (o, extraCls) =>
+    '<button class="opt reveal ' + (extraCls || "") + '" data-id="' + o.id + '" data-g="' + esc(o.grupo || "") + '"><span class="box">' + CHECK + '</span>' +
+    '<span class="t"><b>' + esc(o.nombre) + '</b>' + (o.detalle ? '<span>' + esc(o.detalle) + '</span>' : "") + '</span>' +
+    '<span class="p">' + priceTag(Object.assign({ unico: 0, mensual: 0 }, ITEMS[o.id])) + '</span></button>';
+
+  const totalsOf = ids => ids.reduce((t, id) => { const i = ITEMS[id]; if (i) { t.u += i.unico; t.m += i.mensual; } return t; }, { u: 0, m: 0 });
+
+  let h = "";
+  /* paquetes armados */
+  h += '<section class="sec" id="paquetes"><div class="sec-h"><div><div class="sec-n">00 · Para empezar rápido</div><h2>' + title("paquetes", "Paquetes") +
+    '</h2></div></div><p class="bajada">Toca un paquete y lo marcamos todo por ti. Después puedes sumar o quitar lo que quieras.</p><div class="packs">';
+  DATA.paquetes.forEach(p => {
+    const t = totalsOf(p.items);
+    const lines = [];
+    const fns = p.items.filter(id => ITEMS[id] && ITEMS[id].fn).length;
+    p.items.forEach(id => { const i = ITEMS[id]; if (i && !i.fn) lines.push(id === A.basico.id ? "App de gestión: " + i.nombre : id === A.mantenimiento.id ? "App: " + i.nombre.toLowerCase() : i.nombre.replace("Página web: ", "Web: ")); });
+    if (fns) lines.splice(lines.indexOf("App de gestión: " + A.basico.nombre) + 1, 0, "+ " + fns + " funciones extra en la app");
+    h += '<button class="pack reveal' + (p.destacado ? " hot" : "") + '" data-pack="' + p.id + '">' + (p.destacado ? '<span class="tag">Más elegido</span>' : "") +
+      '<h3>' + esc(p.nombre) + '</h3><span class="para">' + esc(p.para) + '</span><ul>' + lines.map(l => "<li>" + esc(l) + "</li>").join("") + '</ul>' +
+      '<div class="pr"><div><small>Único</small><b>' + money(t.u) + '</b></div><div><small>Mensual</small><b>' + money(t.m) + '</b></div></div>' +
+      '<span class="go"><i>→</i>Elegir este paquete</span></button>';
+  });
+  h += "</div></section>";
+
+  /* 1) app */
+  const groups = [...new Set(A.funciones.map(f => f.grupo))];
+  h += '<section class="sec" id="app"><div class="sec-h"><div><div class="sec-n">01 · Pago único</div><h2>' + title("app", A.titulo) + '</h2></div></div>' +
+    '<p class="bajada">' + esc(A.bajada) + '</p>' +
+    '<div class="base reveal"><div class="base-l"><h3>' + esc(A.basico.nombre) + '</h3><div class="big num">' + fmt(A.basico.unico) + '<small>' + M + ' · pago único</small></div>' +
+    '<ul>' + A.basico.incluye.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
+    '<div class="base-r"><p>La base de tu sistema. Sobre ella sumas las funciones extra, a ' + money(A.precioFuncion.unico || A.precioFuncion.mensual) + ' cada una.</p>' +
+    '<button class="toggle" data-id="' + A.basico.id + '"><span>Quiero la app</span><span class="sw"></span></button>' + SERP + '</div></div>' +
+    '<div class="sub">Funciones extra <small>+' + money(A.precioFuncion.unico || 0) + ' c/u</small><span class="fn-count" id="fnCount"></span></div>' +
+    '<div class="chips" id="chips"><button class="chip on" data-f="*">Todas</button>' + groups.map(g => '<button class="chip" data-f="' + esc(g) + '">' + esc(g) + "</button>").join("") + "</div>" +
+    '<div class="grid2" id="fnGrid">' + A.funciones.map(f => optCard(f)).join("") + "</div>" +
+    '<div class="sub">Mensual <small>opcional</small></div><div class="grid2">' + optCard(A.mantenimiento) + "</div></section>";
+
+  /* 2) contenido */
+  const base = C.paquetes[0].mensual / C.paquetes[0].piezas;
+  const maxP = Math.max(...C.paquetes.map(p => p.piezas));
+  h += '<section class="sec" id="contenido"><div class="sec-h"><div><div class="sec-n">02 · Pago mensual · elige uno</div><h2>' + title("contenido", C.titulo) + '</h2></div></div>' +
+    '<p class="bajada">' + esc(C.bajada) + '</p><div class="cpacks">' +
+    C.paquetes.map(p => {
+      const pp = p.mensual / p.piezas, save = Math.round((1 - pp / base) * 100);
+      return '<button class="cp reveal" data-id="' + p.id + '">' + (save > 0 ? '<span class="save">−' + save + '%</span>' : "") +
+        '<span class="n">' + p.piezas + '<small>piezas</small></span><span class="m">' + money(p.mensual) + ' <small>/ mes</small></span>' +
+        '<span class="pp">' + fmt(pp) + ' ' + M + ' por pieza' + (save > 0 ? ' · ahorras ' + money((base - pp) * p.piezas) + ' al mes' : "") + '</span>' +
+        '<span class="bar"><i style="transform:scaleX(' + (p.piezas / maxP).toFixed(3) + ')"></i></span><span class="chk">' + CHECK + '</span></button>';
+    }).join("") + '</div>' +
+    '<div class="sub">Extras de contenido</div><div class="grid2">' + C.extras.map(e => optCard(e)).join("") + "</div></section>";
+
+  /* 3) web */
+  h += '<section class="sec" id="web"><div class="sec-h"><div><div class="sec-n">03 · Elige una opción</div><h2>' + title("web", W.titulo) + '</h2></div></div>' +
+    '<p class="bajada">' + esc(W.bajada) + '</p><div class="wopts">' +
+    W.opciones.map(o => '<button class="wo reveal' + (o.recomendado ? " reco" : "") + '" data-id="' + o.id + '">' + (o.recomendado ? '<span class="rec">Recomendado</span>' : "") +
+      '<span class="chk">' + CHECK.replace('stroke="#fff"', "") + '</span><b>' + esc(o.nombre) + '</b><span>' + esc(o.detalle) + '</span>' +
+      '<span class="web-mock"></span><span class="pr num">' + fmt(o.unico || 0) + '<small> ' + M + '</small>' + (o.mensual ? '<small> + ' + fmt(o.mensual) + ' ' + M + '/mes</small>' : "") + '</span></button>').join("") +
+    '</div><div class="sub">Extras de web</div><div class="grid2">' + W.extras.map(e => optCard(e)).join("") + "</div></section>";
+
+  $("#main").innerHTML = h;
+
+  /* ---------- botones de WhatsApp ---------- */
+  $("#waRow").innerHTML = DATA.whatsapp.map((w, i) => '<button class="wa" data-wa="' + i + '">' + WA_ICON + esc(w.nombre) + "</button>").join("");
+
+  /* ---------- lógica de selección ---------- */
+  function toggle(id, force) {
+    const it = ITEMS[id]; if (!it) return;
+    const on = force !== undefined ? force : !sel.has(id);
+    if (on) {
+      if (it.radio) ORDER.forEach(k => { if (ITEMS[k].radio === it.radio) sel.delete(k); });
+      sel.add(id);
+      if (it.fn) sel.add(A.basico.id);                  // una función necesita el Plan Básico
+      if (id === A.mantenimiento.id) sel.add(A.basico.id);
+    } else {
+      sel.delete(id);
+      if (id === A.basico.id) {                          // sin app no hay funciones
+        A.funciones.forEach(f => sel.delete(f.id)); sel.delete(A.mantenimiento.id);
+      }
+    }
+    render(id);
+  }
+
+  document.addEventListener("click", e => {
+    const pk = e.target.closest("[data-pack]");
+    if (pk) {
+      const p = DATA.paquetes.find(x => x.id === pk.dataset.pack);
+      sel = new Set(p.items.filter(id => ITEMS[id]));
+      render(); say("Paquete " + p.nombre + " cargado. Puedes ajustarlo abajo.");
+      document.querySelectorAll(".pack").forEach(b => b.classList.toggle("on", b === pk));
+      return;
+    }
+    const b = e.target.closest("[data-id]");
+    if (b && !b.closest("#lines")) { toggle(b.dataset.id); return; }
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { toggle(rm.dataset.rm, false); return; }
+    const ch = e.target.closest(".chip");
+    if (ch) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === ch));
+      document.querySelectorAll("#fnGrid .opt").forEach(o => o.classList.toggle("hide", ch.dataset.f !== "*" && o.dataset.g !== ch.dataset.f));
+      return;
+    }
+    const wa = e.target.closest("[data-wa]");
+    if (wa) { sendWA(DATA.whatsapp[+wa.dataset.wa]); return; }
+  });
+  $("#clr").onclick = () => { sel.clear(); document.querySelectorAll(".pack").forEach(b => b.classList.remove("on")); render(); };
+  $("#pdf").onclick = printPDF;
+
+  /* ---------- totales animados ---------- */
+  const shown = { tU: 0, tM: 0 };
+  function tween(elId, to, suffix) {
+    const el = document.getElementById(elId), from = shown[elId] || 0, t0 = performance.now();
+    shown[elId] = to;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / 500), e = 1 - Math.pow(1 - k, 3);
+      el.innerHTML = fmt(from + (to - from) * e) + suffix;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function chosen() { return ORDER.filter(id => sel.has(id)); }
+
+  function render(changed) {
+    document.querySelectorAll("#main [data-id]").forEach(el => {
+      const on = sel.has(el.dataset.id);
+      if (el.classList.contains("on") !== on) { el.classList.toggle("on", on); if (on && el.dataset.id !== changed) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
+    });
+    const ids = chosen(), t = totalsOf(ids);
+    let html = "", g = "";
+    ids.forEach(id => {
+      const i = ITEMS[id];
+      if (i.grupo !== g) { g = i.grupo; html += '<li class="gh">' + esc(g) + "</li>"; }
+      const p = [i.unico ? money(i.unico) : "", i.mensual ? money(i.mensual) + "/mes" : ""].filter(Boolean).join(" + ");
+      html += '<li class="it"><span>' + esc(i.nombre) + '</span><span><b>' + p + '</b><button data-rm="' + id + '" aria-label="Quitar">×</button></span></li>';
+    });
+    $("#lines").innerHTML = html || '<li class="empty">Todavía no elegiste nada.<br>Marca un paquete o una opción.</li>';
+    tween("tU", t.u, "<em>" + M + "</em>");
+    tween("tM", t.m, "<em>" + M + "/mes</em>");
+    $("#mU").textContent = money(t.u); $("#mM").textContent = money(t.m); $("#mC").textContent = ids.length;
+    const fnSel = A.funciones.filter(f => sel.has(f.id)).length;
+    $("#fnCount").textContent = fnSel ? fnSel + " elegidas · " + money(fnSel * (A.precioFuncion.unico || 0)) : "";
+    document.querySelectorAll(".wa, .pdf").forEach(b => b.disabled = !ids.length);
+    $("#note").textContent = "Cotización " + QNUM + " · válida por " + DATA.validezDias + " días";
+    if (changed) { const mb = $("#mbar"); mb.classList.remove("bump"); void mb.offsetWidth; mb.classList.add("bump"); }
+    try { localStorage.setItem("hl-cot", JSON.stringify(ids)); } catch (e) {}
+  }
+
+  /* ---------- WhatsApp ---------- */
+  function sendWA(to) {
+    const ids = chosen(); if (!ids.length) return;
+    const t = totalsOf(ids), n = $("#cName").value.trim(), b = $("#cBiz").value.trim();
+    let msg = "Hola HIGHLINE" + (to ? ", " + to.nombre : "") + ". " + (n ? "Soy " + n + (b ? " de " + b : "") + ". " : (b ? "Les escribo de " + b + ". " : "")) +
+      "Quiero esta cotización:\n";
+    let g = "";
+    ids.forEach(id => {
+      const i = ITEMS[id];
+      if (i.grupo !== g) { g = i.grupo; msg += "\n*" + g + "*\n"; }
+      msg += "• " + i.nombre + ": " + [i.unico ? money(i.unico) : "", i.mensual ? money(i.mensual) + "/mes" : ""].filter(Boolean).join(" + ") + "\n";
+    });
+    msg += "\n*Pago único:* " + money(t.u) + "\n*Pago mensual:* " + money(t.m) + "\n\nCotización " + QNUM;
+    window.open("https://wa.me/" + to.numero + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  /* ---------- PDF (imprimir) ---------- */
+  function printPDF() {
+    const ids = chosen(); if (!ids.length) return;
+    const t = totalsOf(ids), d = new Date(), v = new Date(d.getTime() + DATA.validezDias * 864e5);
+    const df = x => x.toLocaleDateString("es-BO", { day: "2-digit", month: "long", year: "numeric" });
+    let rows = "", g = "";
+    ids.forEach(id => {
+      const i = ITEMS[id];
+      if (i.grupo !== g) { g = i.grupo; rows += '<tr class="g"><td colspan="3">' + esc(g) + "</td></tr>"; }
+      rows += "<tr><td>" + esc(i.nombre) + '</td><td class="r">' + (i.unico ? money(i.unico) : "—") + '</td><td class="r">' + (i.mensual ? money(i.mensual) : "—") + "</td></tr>";
+    });
+    $("#doc").innerHTML =
+      '<div class="dh">' + LOGO_DOC + '<div class="meta"><b>Cotización</b>N.º ' + QNUM + "<br>" + df(d) + "<br>Válida hasta el " + df(v) + "</div></div>" +
+      '<div class="cli"><div><small>Cliente</small>' + (esc($("#cName").value.trim()) || "—") + '</div><div><small>Negocio</small>' + (esc($("#cBiz").value.trim()) || "—") + "</div></div>" +
+      '<table><thead><tr><th>Servicio</th><th class="r">Pago único</th><th class="r">Mensual</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      '<div class="tt"><div><small>Total pago único</small><b>' + money(t.u) + '</b></div><div class="m"><small>Total pago mensual</small><b>' + money(t.m) + "</b></div></div>" +
+      '<div class="fine">Precios en bolivianos (Bs). Cotización válida por ' + DATA.validezDias + " días. Los pagos mensuales se cobran mientras el servicio esté activo." +
+      (ids.some(id => id === "cx-ads") ? " La inversión en anuncios pagados no está incluida." : "") + "</div>" +
+      '<div class="df"><span>HIGHLINE · Empresa de soluciones digitales · La Paz, Bolivia</span><span>' +
+      DATA.whatsapp.map(w => w.nombre + " +" + w.numero.slice(0, 3) + " " + w.numero.slice(3)).join(" · ") + "</span></div>";
+    const old = document.title; document.title = "Cotizacion-HIGHLINE-" + QNUM;
+    setTimeout(() => { window.print(); document.title = old; }, 50);
+  }
+
+  /* ---------- resumen en celular ---------- */
+  const sum = $("#sum"), veil = $("#veil");
+  const openSum = o => { sum.classList.toggle("open", o); veil.classList.toggle("on", o); };
+  $("#open").onclick = () => openSum(true);
+  $("#close").onclick = () => openSum(false);
+  veil.onclick = () => openSum(false);
+
+  /* ---------- aviso ---------- */
+  let tt;
+  function say(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); }
+
+  /* ---------- aparecer al hacer scroll ---------- */
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" }) : null;
+  document.querySelectorAll(".reveal").forEach((el, i) => {
+    el.style.transitionDelay = (i % 6) * 50 + "ms";
+    io ? io.observe(el) : el.classList.add("in");
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
