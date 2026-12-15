@@ -408,6 +408,7 @@ main{min-width:0}
 
 /* barra inferior en celular */
 .mbar{display:none}
+.mbar.off{transform:translateY(160%)!important}
 
 footer{background:#000;color:#a1a1a6;margin-top:80px;padding:40px clamp(18px,4vw,48px) 60px;font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-end}
 footer .logo{height:44px;width:auto}
@@ -549,7 +550,9 @@ const SERP = {{SERP_JSON}};
 <script>
 (function () {
   "use strict";
-  const $ = (s, r) => (r || document).querySelector(s);
+  const ROOT = window.__HLROOT || document;           // en la web, el catálogo vive en un contenedor aislado
+  const DOCEL = window.__HLDOC || document.getElementById("doc");
+  const $ = (s, r) => (r || ROOT).querySelector(s);
   const M = DATA.moneda;
   const CHECK = '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.5 12 13 4.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.5 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>';
@@ -711,14 +714,16 @@ const SERP = {{SERP_JSON}};
     render(id);
   }
 
-  document.addEventListener("click", e => {
+  ROOT.addEventListener("click", e => {
+    const an = e.target.closest('a[href^="#"]');
+    if (an && ROOT !== document) { const tg = ROOT.getElementById(an.getAttribute("href").slice(1)); if (tg) { e.preventDefault(); tg.scrollIntoView({ behavior: "smooth" }); } return; }
     const pk = e.target.closest("[data-pack]");
     if (pk) {
       const p = DATA.paquetes.find(x => x.id === pk.dataset.pack);
       sel = new Set(p.items.filter(id => ITEMS[id]));
       packSel = p; clampMix();
       render();
-      document.querySelectorAll(".pack").forEach(b => b.classList.toggle("on", b === pk));
+      ROOT.querySelectorAll(".pack").forEach(b => b.classList.toggle("on", b === pk));
       const pi = $("#packInfo"); pi.classList.remove("show"); void pi.offsetWidth; pi.classList.add("show");
       pi.scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
@@ -744,13 +749,13 @@ const SERP = {{SERP_JSON}};
     const wa = e.target.closest("[data-wa]");
     if (wa) { sendWA(DATA.whatsapp[+wa.dataset.wa]); return; }
   });
-  $("#clr").onclick = () => { sel.clear(); mix = {}; packSel = null; document.querySelectorAll(".pack").forEach(b => b.classList.remove("on")); render(); };
+  $("#clr").onclick = () => { sel.clear(); mix = {}; packSel = null; ROOT.querySelectorAll(".pack").forEach(b => b.classList.remove("on")); render(); };
   $("#pdf").onclick = printPDF;
 
   /* ---------- totales animados ---------- */
   const shown = { tU: 0, tM: 0 };
   function tween(elId, to, suffix) {
-    const el = document.getElementById(elId), from = shown[elId] || 0, t0 = performance.now();
+    const el = ROOT.getElementById(elId), from = shown[elId] || 0, t0 = performance.now();
     shown[elId] = to;
     const step = now => {
       const k = Math.min(1, (now - t0) / 500), e = 1 - Math.pow(1 - k, 3);
@@ -763,7 +768,7 @@ const SERP = {{SERP_JSON}};
   function chosen() { return ORDER.filter(id => sel.has(id)); }
 
   function render(changed) {
-    document.querySelectorAll("#main [data-id]").forEach(el => {
+    ROOT.querySelectorAll("#main [data-id]").forEach(el => {
       const on = sel.has(el.dataset.id);
       if (el.classList.contains("on") !== on) { el.classList.toggle("on", on); if (on && el.dataset.id !== changed) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
     });
@@ -781,7 +786,7 @@ const SERP = {{SERP_JSON}};
     $("#mU").textContent = money(t.u); $("#mM").textContent = money(t.m); $("#mC").textContent = ids.length;
     const fnSel = A.funciones.filter(f => sel.has(f.id)).length;
     $("#fnCount").textContent = fnSel ? fnSel + " elegidas · " + money(fnSel * (A.precioFuncion.unico || 0)) : "";
-    document.querySelectorAll(".ac").forEach(el => {
+    ROOT.querySelectorAll(".ac").forEach(el => {
       const n = A.funciones.filter(f => f.grupo === el.dataset.c && sel.has(f.id)).length;
       el.textContent = n ? n + " elegida" + (n > 1 ? "s" : "") : ""; el.classList.toggle("on", !!n);
     });
@@ -806,7 +811,7 @@ const SERP = {{SERP_JSON}};
         (cp ? ' Ahora decide cuántos artes, videos, publicaciones y animaciones quieres.' : "") + ' Puedes sumar o quitar lo que quieras: el total se actualiza solo.</p>' +
         '<div class="pi-acts">' + (cp ? '<a href="#contenido">Repartir mis ' + cp.piezas + ' piezas →</a>' : "") + '<a href="#web">Revisar todo →</a></div></div>';
     } else pi.innerHTML = "";
-    document.querySelectorAll(".wa, .pdf").forEach(b => b.disabled = !ids.length);
+    ROOT.querySelectorAll(".wa, .pdf").forEach(b => b.disabled = !ids.length);
     $("#note").textContent = "Cotización " + QNUM + " · válida por " + DATA.validezDias + " días";
     if (changed) { const mb = $("#mbar"); mb.classList.remove("bump"); void mb.offsetWidth; mb.classList.add("bump"); }
     try { localStorage.setItem("hl-cot2", JSON.stringify(ids)); localStorage.setItem("hl-mix", JSON.stringify(mix)); } catch (e) {}
@@ -839,7 +844,7 @@ const SERP = {{SERP_JSON}};
       if (i.grupo !== g) { g = i.grupo; rows += '<tr class="g"><td colspan="3">' + esc(g) + "</td></tr>"; }
       rows += "<tr><td>" + esc(nameOf(id)) + '</td><td class="r">' + (i.unico ? money(i.unico) : "—") + '</td><td class="r">' + (i.mensual ? money(i.mensual) : "—") + "</td></tr>";
     });
-    $("#doc").innerHTML =
+    DOCEL.innerHTML =
       '<div class="dh">' + LOGO_DOC + '<div class="meta"><b>Cotización</b>N.º ' + QNUM + "<br>" + df(d) + "<br>Válida hasta el " + df(v) + "</div></div>" +
       '<div class="cli"><div><small>Cliente</small>' + (esc($("#cName").value.trim()) || "—") + '</div><div><small>Negocio</small>' + (esc($("#cBiz").value.trim()) || "—") + "</div></div>" +
       '<table><thead><tr><th>Servicio</th><th class="r">Pago único</th><th class="r">Mensual</th></tr></thead><tbody>' + rows + "</tbody></table>" +
@@ -849,7 +854,10 @@ const SERP = {{SERP_JSON}};
       '<div class="df"><span>HIGHLINE · Empresa de soluciones digitales · La Paz, Bolivia</span><span>' +
       DATA.whatsapp.map(w => w.nombre + " +" + w.numero.slice(0, 3) + " " + w.numero.slice(3)).join(" · ") + "</span></div>";
     const old = document.title; document.title = "Cotizacion-HIGHLINE-" + QNUM;
-    setTimeout(() => { window.print(); document.title = old; }, 50);
+    document.body.classList.add("hlc-print");
+    const done = () => { document.body.classList.remove("hlc-print"); document.title = old; window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    setTimeout(() => { window.print(); setTimeout(done, 500); }, 50);
   }
 
   /* ---------- resumen en celular ---------- */
@@ -867,11 +875,20 @@ const SERP = {{SERP_JSON}};
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { rootMargin: "0px 0px -8% 0px" }) : null;
-  document.querySelectorAll(".reveal").forEach((el, i) => {
+  ROOT.querySelectorAll(".reveal").forEach((el, i) => {
     el.style.transitionDelay = (i % 6) * 50 + "ms";
     io ? io.observe(el) : el.classList.add("in");
   });
 
+  if (ROOT !== document && "IntersectionObserver" in window) {
+    const mb = $("#mbar");
+    new IntersectionObserver(es => es.forEach(e => mb.classList.toggle("off", !e.isIntersecting))).observe(ROOT.host);
+  }
+  /* enlaces de la web que llevan a una parte del catálogo: <a data-cat-go="contenido"> */
+  if (ROOT !== document) document.addEventListener("click", e => {
+    const a = e.target.closest("[data-cat-go]"); if (!a) return;
+    const tg = ROOT.getElementById(a.dataset.catGo); if (tg) { e.preventDefault(); tg.scrollIntoView({ behavior: "smooth" }); }
+  });
   render();
 })();
 </script>
