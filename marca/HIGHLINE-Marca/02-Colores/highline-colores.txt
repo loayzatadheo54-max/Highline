@@ -1,0 +1,38 @@
+HIGHLINE - Paleta de colores
+============================
+
+PRINCIPALES
+  Negro HIGHLINE         HEX #000000   RGB   0   0   0   CMYK aprox. 0/0/0/100
+      Uso: Fondos de secciones oscuras, intro, textos sobre blanco.
+  Blanco                 HEX #FFFFFF   RGB 255 255 255   CMYK aprox. 0/0/0/0
+      Uso: Fondos claros, logo y textos sobre negro.
+  Azul cobalto           HEX #2B3BFF   RGB  43  59 255   CMYK aprox. 83/77/0/0
+      Uso: Acento: botones, punto de la cumbre, detalles que resaltan.
+
+APOYO
+  Azul cobalto oscuro    HEX #1F2DE0   RGB  31  45 224   CMYK aprox. 86/80/0/12
+      Uso: Estado activo o hover de botones azules.
+
+NEUTROS
+  Grafito                HEX #161617   RGB  22  22  23   CMYK aprox. 4/4/0/91
+      Uso: Tarjetas y superficies sobre negro.
+  Gris borde oscuro      HEX #2C2C2E   RGB  44  44  46   CMYK aprox. 4/4/0/82
+      Uso: Líneas y bordes sobre negro.
+  Gris texto claro       HEX #6E6E73   RGB 110 110 115   CMYK aprox. 4/4/0/55
+      Uso: Texto secundario sobre blanco.
+  Gris texto oscuro      HEX #A1A1A6   RGB 161 161 166   CMYK aprox. 3/3/0/35
+      Uso: Texto secundario sobre negro.
+  Gris borde claro       HEX #E3E3E6   RGB 227 227 230   CMYK aprox. 1/1/0/10
+      Uso: Líneas y bordes sobre blanco.
+  Niebla                 HEX #F5F5F7   RGB 245 245 247   CMYK aprox. 1/1/0/3
+      Uso: Tarjetas y superficies sobre blanco.
+
+ESTADOS (solo interfaces)
+  Verde estado           HEX #30D158   RGB  48 209  88   CMYK aprox. 77/0/58/18
+      Uso: Solo en interfaces: estado correcto (Ok).
+  Rojo estado            HEX #FF453A   RGB 255  69  58   CMYK aprox. 0/73/77/0
+      Uso: Solo en interfaces: alerta.
+
+Proporción recomendada: 60% negro, 30% blanco, 10% azul cobalto.
+CMYK: valores aproximados. Para impresión, pedir prueba de color a la imprenta.
+Negro en piezas impresas grandes: negro enriquecido C60 M40 Y40 K100.

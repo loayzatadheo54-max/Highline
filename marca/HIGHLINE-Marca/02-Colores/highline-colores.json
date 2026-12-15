@@ -1,0 +1,269 @@
+{
+  "marca": "HIGHLINE",
+  "colores": [
+    {
+      "nombre": "Negro HIGHLINE",
+      "hex": "#000000",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "cmyk_aprox": [
+        0,
+        0,
+        0,
+        100
+      ],
+      "hsl": [
+        0,
+        0,
+        0
+      ],
+      "grupo": "principal",
+      "uso": "Fondos de secciones oscuras, intro, textos sobre blanco."
+    },
+    {
+      "nombre": "Blanco",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "cmyk_aprox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hsl": [
+        0,
+        0,
+        100
+      ],
+      "grupo": "principal",
+      "uso": "Fondos claros, logo y textos sobre negro."
+    },
+    {
+      "nombre": "Azul cobalto",
+      "hex": "#2B3BFF",
+      "rgb": [
+        43,
+        59,
+        255
+      ],
+      "cmyk_aprox": [
+        83,
+        77,
+        0,
+        0
+      ],
+      "hsl": [
+        235,
+        100,
+        58
+      ],
+      "grupo": "principal",
+      "uso": "Acento: botones, punto de la cumbre, detalles que resaltan."
+    },
+    {
+      "nombre": "Azul cobalto oscuro",
+      "hex": "#1F2DE0",
+      "rgb": [
+        31,
+        45,
+        224
+      ],
+      "cmyk_aprox": [
+        86,
+        80,
+        0,
+        12
+      ],
+      "hsl": [
+        236,
+        76,
+        50
+      ],
+      "grupo": "apoyo",
+      "uso": "Estado activo o hover de botones azules."
+    },
+    {
+      "nombre": "Grafito",
+      "hex": "#161617",
+      "rgb": [
+        22,
+        22,
+        23
+      ],
+      "cmyk_aprox": [
+        4,
+        4,
+        0,
+        91
+      ],
+      "hsl": [
+        240,
+        2,
+        9
+      ],
+      "grupo": "neutro",
+      "uso": "Tarjetas y superficies sobre negro."
+    },
+    {
+      "nombre": "Gris borde oscuro",
+      "hex": "#2C2C2E",
+      "rgb": [
+        44,
+        44,
+        46
+      ],
+      "cmyk_aprox": [
+        4,
+        4,
+        0,
+        82
+      ],
+      "hsl": [
+        240,
+        2,
+        18
+      ],
+      "grupo": "neutro",
+      "uso": "Líneas y bordes sobre negro."
+    },
+    {
+      "nombre": "Gris texto claro",
+      "hex": "#6E6E73",
+      "rgb": [
+        110,
+        110,
+        115
+      ],
+      "cmyk_aprox": [
+        4,
+        4,
+        0,
+        55
+      ],
+      "hsl": [
+        240,
+        2,
+        44
+      ],
+      "grupo": "neutro",
+      "uso": "Texto secundario sobre blanco."
+    },
+    {
+      "nombre": "Gris texto oscuro",
+      "hex": "#A1A1A6",
+      "rgb": [
+        161,
+        161,
+        166
+      ],
+      "cmyk_aprox": [
+        3,
+        3,
+        0,
+        35
+      ],
+      "hsl": [
+        240,
+        3,
+        64
+      ],
+      "grupo": "neutro",
+      "uso": "Texto secundario sobre negro."
+    },
+    {
+      "nombre": "Gris borde claro",
+      "hex": "#E3E3E6",
+      "rgb": [
+        227,
+        227,
+        230
+      ],
+      "cmyk_aprox": [
+        1,
+        1,
+        0,
+        10
+      ],
+      "hsl": [
+        240,
+        6,
+        90
+      ],
+      "grupo": "neutro",
+      "uso": "Líneas y bordes sobre blanco."
+    },
+    {
+      "nombre": "Niebla",
+      "hex": "#F5F5F7",
+      "rgb": [
+        245,
+        245,
+        247
+      ],
+      "cmyk_aprox": [
+        1,
+        1,
+        0,
+        3
+      ],
+      "hsl": [
+        240,
+        11,
+        96
+      ],
+      "grupo": "neutro",
+      "uso": "Tarjetas y superficies sobre blanco."
+    },
+    {
+      "nombre": "Verde estado",
+      "hex": "#30D158",
+      "rgb": [
+        48,
+        209,
+        88
+      ],
+      "cmyk_aprox": [
+        77,
+        0,
+        58,
+        18
+      ],
+      "hsl": [
+        135,
+        64,
+        50
+      ],
+      "grupo": "estado",
+      "uso": "Solo en interfaces: estado correcto (Ok)."
+    },
+    {
+      "nombre": "Rojo estado",
+      "hex": "#FF453A",
+      "rgb": [
+        255,
+        69,
+        58
+      ],
+      "cmyk_aprox": [
+        0,
+        73,
+        77,
+        0
+      ],
+      "hsl": [
+        3,
+        100,
+        61
+      ],
+      "grupo": "estado",
+      "uso": "Solo en interfaces: alerta."
+    }
+  ]
+}

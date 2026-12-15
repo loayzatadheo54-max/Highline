@@ -1,0 +1,22 @@
+HIGHLINE - Tipografías
+======================
+
+1) Extenda 40 Hecto  (titulares y logo)
+   - Siempre en MAYÚSCULAS.
+   - Zetafonts: https://www.zetafonts.com/extenda
+   - IMPORTANTE: la versión de prueba (trial) solo permite uso NO comercial
+     y no trae números reales. Para usarla en piezas de HIGHLINE hay que
+     comprar la licencia comercial (escritorio + web).
+
+2) Extenda 80 Peta  (acentos: frases muy cortas, franja de servicios)
+   - Misma familia y misma licencia que la anterior.
+
+3) Geist  (textos, menú, botones, datos)
+   - Pesos: 400 Regular, 600 Semibold, 700 Bold.
+   - Gratis (licencia OFL): https://vercel.com/font  o  Google Fonts.
+
+4) Bebas Neue  (números dentro de titulares: precios, cifras, pasos)
+   - Gratis (licencia OFL): Google Fonts.
+
+Los logos de la carpeta 01-Logo ya están convertidos a curvas:
+no necesitas tener las fuentes instaladas para usarlos.

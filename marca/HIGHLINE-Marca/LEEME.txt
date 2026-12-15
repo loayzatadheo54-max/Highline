@@ -1,0 +1,28 @@
+HIGHLINE - Kit de marca  ·  Versión 1.0 · Diciembre 2026
+=========================================================
+
+HIGHLINE-Manual-de-marca.pdf   El manual completo (19 páginas).
+
+01-Logo/
+   SVG/  Vectores (para imprenta, diseño, web). Escalan sin perder calidad.
+   PNG/  Imágenes con fondo transparente, en alta resolución.
+   - firma       HIGHLINE sobre la cumbre del Illimani (logo principal)
+   - logo        Solo la palabra HIGHLINE
+   - frase       HIGHLINE + "Empresa de soluciones digitales"
+   - isotipo     Línea del Illimani + punto azul (foto de perfil, ícono)
+   Colores: blanco (para fondos oscuros), negro (para fondos claros), azul.
+
+02-Colores/
+   highline-paleta.png    La paleta en imagen
+   highline-colores.txt   Códigos HEX, RGB y CMYK con su uso
+   highline-colores.ase   Muestras para Illustrator / Photoshop / InDesign
+   highline-colores.css / .json   Para la web y desarrolladores
+
+03-Tipografia/   Muestras y dónde conseguir cada fuente (leer LEEME).
+
+04-Graficos/     Línea del Illimani, curvas de nivel, punto de la cumbre
+                 y fondos en 1920x1080 y 1080x1920.
+
+05-Aplicaciones/ Foto de perfil, post 1080x1080 e historia 1080x1920.
+
+Colores principales:  Negro #000000 · Blanco #FFFFFF · Azul cobalto #2B3BFF

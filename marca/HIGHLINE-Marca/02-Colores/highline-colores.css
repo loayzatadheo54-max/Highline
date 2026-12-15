@@ -1,0 +1,14 @@
+:root {
+  --hl-negro-highline: #000000;
+  --hl-blanco: #FFFFFF;
+  --hl-azul-cobalto: #2B3BFF;
+  --hl-azul-cobalto-oscuro: #1F2DE0;
+  --hl-grafito: #161617;
+  --hl-gris-borde-oscuro: #2C2C2E;
+  --hl-gris-texto-claro: #6E6E73;
+  --hl-gris-texto-oscuro: #A1A1A6;
+  --hl-gris-borde-claro: #E3E3E6;
+  --hl-niebla: #F5F5F7;
+  --hl-verde-estado: #30D158;
+  --hl-rojo-estado: #FF453A;
+}
