@@ -17,6 +17,7 @@
 const DATA = {
   moneda: "Bs",
   validezDias: 15,
+  calendly: "https://calendly.com/highline-bo/cotizacion-highline",
   whatsapp: [
     { nombre: "Matheo", numero: "59177236875" },
     { nombre: "Mateo",  numero: "59175818912" }
@@ -28,7 +29,7 @@ const DATA = {
     bajada: "Tu negocio ordenado en una sola app. Empiezas con el Plan Básico y le sumas solo las funciones que necesitas.",
     basico: { id: "app-basico", nombre: "Plan Básico", unico: 500,
               incluye: ["Flujo de caja", "Inventario", "Registro de ventas"] },
-    precioFuncion: { unico: 100 },           // precio de cada función extra
+    precioFuncion: { unico: 50 },            // precio de cada función extra (pago único)
     funciones: [
       // grupo, id, nombre, detalle
       { grupo: "Ventas",     id: "f-cotiz",     nombre: "Cotizaciones y notas de venta", detalle: "Con tu logo, listas para enviar en PDF." },
@@ -67,7 +68,7 @@ const DATA = {
   /* 2) CONTENIDO: se elige un paquete mensual */
   contenido: {
     titulo: "Contenido",
-    bajada: "Videos, publicaciones y animaciones. Elige cuántas piezas al mes y repártelas como quieras.",
+    bajada: "Artes, videos, publicaciones y animaciones para tus redes. Elige cuántas piezas quieres al mes y tú decides cuántas de cada tipo.",
     paquetes: [
       { id: "c-4",  piezas: 4,  mensual: 480 },
       { id: "c-8",  piezas: 8,  mensual: 920 },
@@ -76,11 +77,13 @@ const DATA = {
       { id: "c-30", piezas: 30, mensual: 3150 },
       { id: "c-40", piezas: 40, mensual: 4000 }
     ],
+    // lo que viene en TODOS los paquetes de contenido
+    incluye: ["Estrategia y calendario de publicaciones", "Guiones e ideas", "Publicación en tus redes", "Respuesta a comentarios y mensajes"],
+    // tipos de pieza entre los que el cliente reparte su paquete
+    tipos: ["Artes", "Videos", "Publicaciones", "Animaciones"],
     extras: [
-      { id: "cx-redes",  nombre: "Manejo de redes", detalle: "Publicamos por ti y respondemos comentarios y mensajes.", mensual: 600 },
-      { id: "cx-ads",    nombre: "Publicidad pagada en Meta y TikTok", detalle: "Armamos y optimizamos tus anuncios. La inversión en anuncios va aparte.", mensual: 400 },
-      { id: "cx-guion",  nombre: "Guiones y estrategia", detalle: "Ideas, guiones y calendario de publicaciones.", mensual: 150 },
-      { id: "cx-fotos",  nombre: "Sesión de fotos", detalle: "Fotos profesionales de tus productos o local.", unico: 350 }
+      { id: "cx-fotos",  nombre: "Sesión de fotos", detalle: "Fotos profesionales de tus productos o tu local.", unico: 350 },
+      { id: "cx-ads",    nombre: "Publicidad pagada en Meta", detalle: "Armamos y optimizamos tus anuncios en Facebook e Instagram. La inversión en anuncios va aparte.", mensual: 400 }
     ]
   },
 
@@ -93,13 +96,7 @@ const DATA = {
       { id: "w-dom",   nombre: "Creación + dominio", detalle: "Tu página con dirección propia (tunegocio.com).", unico: 2800 },
       { id: "w-full",  nombre: "Creación + dominio + mantenimiento", detalle: "Además, cambios, soporte y hosting todos los meses.", unico: 2800, mensual: 300, recomendado: true }
     ],
-    extras: [
-      { id: "wx-tienda", nombre: "Tienda online", detalle: "Carrito y pagos por QR o transferencia.", unico: 1200 },
-      { id: "wx-pagina", nombre: "Página adicional", detalle: "Una sección o página más dentro de tu web.", unico: 300 },
-      { id: "wx-blog",   nombre: "Blog", detalle: "Publica noticias y artículos tú mismo.", unico: 400 },
-      { id: "wx-correo", nombre: "Correo corporativo", detalle: "Hasta 3 cuentas tipo hola@tunegocio.com.", mensual: 50 },
-      { id: "wx-seo",    nombre: "Posicionamiento en Google (SEO)", detalle: "Optimización mensual para que te encuentren.", mensual: 300 }
-    ]
+    extras: []   // por ahora sin extras de web
   },
 
   /* PAQUETES ARMADOS: lista de ids que se marcan al tocar el paquete */
@@ -167,7 +164,7 @@ main{min-width:0}
 /* paquetes armados */
 .packs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .pack{position:relative;text-align:left;border-radius:var(--r);padding:26px 24px 22px;background:#000;color:#fff;display:flex;flex-direction:column;gap:6px;
-  transition:transform .35s cubic-bezier(.2,.7,.1,1),box-shadow .35s;min-height:300px;overflow:hidden}
+  transition:transform .35s cubic-bezier(.2,.7,.1,1),box-shadow .35s;overflow:hidden}
 .pack:hover{transform:translateY(-6px);box-shadow:0 20px 40px -18px rgba(0,0,0,.5)}
 .pack.hot{background:var(--c)}
 .pack .tag{position:absolute;top:18px;right:18px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:#fff;color:var(--c);padding:5px 10px;border-radius:999px;font-weight:700}
@@ -313,6 +310,102 @@ main{min-width:0}
 .note{font-size:11.5px;color:#6e6e73;margin-top:10px;text-align:center}
 .wa[disabled],.pdf[disabled]{opacity:.35;pointer-events:none}
 
+
+/* cómo se paga */
+.howpay{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:-8px 0 22px}
+.howpay>div{border:1.5px solid var(--g2);border-radius:18px;padding:18px 20px 18px 66px;position:relative}
+.howpay>div.m{border-color:var(--c);background:#f3f4ff}
+.howpay .hi{position:absolute;left:18px;top:18px;width:34px;height:34px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center}
+.howpay .m .hi{background:var(--c)}
+.howpay .hi svg{width:18px}
+.howpay b{font-family:var(--bebas);font-weight:400;font-size:24px;letter-spacing:.03em;display:block;line-height:1.1}
+.howpay p{font-size:14px;color:#3a3a3c;margin-top:4px}
+/* tarjetas de paquete con desglose */
+.pack .pl{margin-top:16px;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+.pack .pl small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.pack .pl ul{list-style:none;margin:0;display:grid;gap:5px;font-size:13.5px}
+.pack .pl li{display:flex;justify-content:space-between;gap:10px}
+.pack .pl li::before{display:none}
+.pack .pl li b{font-weight:400;white-space:nowrap;opacity:.85}
+.pack .pt{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.pack .pt span{font-size:13px;font-weight:700}
+.pack .pt b{font-family:var(--bebas);font-weight:400;font-size:30px;line-height:1}
+.pack .pt em{font-style:normal;font-size:16px;opacity:.7}
+.pack .go{margin-top:auto;padding-top:16px}
+.packinfo{display:none;margin-top:16px;border-radius:20px;background:#f3f4ff;border:1.5px solid var(--c);padding:18px 20px;gap:14px;align-items:flex-start}
+.packinfo.show{display:flex;animation:pin .5s cubic-bezier(.2,.7,.1,1)}
+.packinfo:empty{display:none}
+@keyframes pin{from{opacity:0;transform:translateY(-10px)}}
+.pi-ok{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.pi-ok svg{width:15px}
+.packinfo b{font-size:16px}
+.packinfo p{font-size:14.5px;color:#3a3a3c;margin-top:4px}
+.pi-acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.pi-acts a{color:var(--c);font-weight:700;font-size:14px;text-decoration:none}
+/* incluye */
+.incl{background:#000;color:#fff;border-radius:20px;padding:18px 22px;margin-bottom:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.incl b{font-family:var(--bebas);font-weight:400;font-size:22px;letter-spacing:.04em}
+.incl ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.incl li{display:flex;align-items:center;gap:7px}
+.incl li svg{width:16px;height:16px;background:var(--c);border-radius:50%;padding:3px}
+/* reparto de piezas */
+.mix{margin-top:14px;border:1.5px solid var(--g2);border-radius:20px;padding:18px 20px}
+.mx-empty{color:var(--g3);font-size:14px;text-align:center;padding:6px 0}
+.mx-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.mx-h b{font-family:var(--bebas);font-weight:400;font-size:26px;letter-spacing:.03em}
+.mx-h span{font-size:13.5px;color:var(--g3)}
+.mx-h em{font-style:normal;font-weight:700;color:var(--c)}
+.mx-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--g1);margin:12px 0 14px;gap:2px}
+.mx-bar i{transition:flex .4s cubic-bezier(.2,.7,.1,1)}
+.mx-bar .free{background:var(--g1)}
+.t0{background:#000}.t1{background:var(--c)}.t2{background:#8f99ff}.t3{background:#6e6e73}
+.mx-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mx-row{border-radius:14px;background:var(--g1);padding:12px 12px 10px}
+.mx-t{display:flex;align-items:center;gap:8px}
+.mx-row .dot{width:10px;height:10px;border-radius:50%}
+.mx-row b{font-size:14px}
+.mx-c{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.mx-row button{width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid var(--g2);font-size:20px;line-height:1;transition:all .2s}
+.mx-row button:hover:not([disabled]){border-color:#000;background:#000;color:#fff}
+.mx-row button[disabled]{opacity:.35;cursor:default}
+.mx-n{font-size:30px;text-align:center;min-width:34px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+/* desplegables de funciones */
+.acc{display:grid;gap:10px}
+.ag{border:1.5px solid var(--g2);border-radius:18px;overflow:hidden;transition:border-color .2s}
+.ag.open{border-color:#000}
+.ah{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;text-align:left}
+.ah b{font-family:var(--bebas);font-weight:400;font-size:24px;letter-spacing:.03em;line-height:1}
+.ah .an{font-size:13px;color:var(--g3)}
+.ah .ac{margin-left:auto;font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:4px 10px;display:none}
+.ah .ac.on{display:inline-block}
+.chev{width:12px;height:12px;border-right:2px solid #000;border-bottom:2px solid #000;transform:rotate(45deg);transition:transform .3s;margin:-4px 4px 0 auto;flex:none}
+.ac.on+.chev{margin-left:0}
+.ag.open .chev{transform:rotate(225deg);margin-top:4px}
+.ap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.1,1)}
+.ag.open .ap{grid-template-rows:1fr}
+.ai{overflow:hidden}
+.ai .grid2{padding:0 14px 14px}
+.ai .opt.reveal{opacity:1;transform:none}
+/* portada: botones */
+.hero-acts{position:relative;z-index:2;display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hb{display:inline-flex;align-items:center;border:1.5px solid #fff;color:#fff;border-radius:999px;padding:13px 22px;font-weight:700;font-size:14.5px;text-decoration:none;transition:all .25s;cursor:pointer}
+.hb:hover{background:#fff;color:#000}
+.hb--solid{background:var(--c);border-color:var(--c)}
+.hb--solid:hover{background:#fff;border-color:#fff}
+.top nav a.nav-cal{color:#fff;border:1px solid #3a3a3c;border-radius:999px;padding:6px 12px;margin:-7px 0}
+/* cierre Calendly */
+.cta{margin:clamp(56px,7vw,96px) 0 0;background:var(--c);color:#fff;border-radius:26px;padding:clamp(26px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;scroll-margin-top:80px}
+.cta .sec-n{color:#fff;opacity:.8}
+.cta h3{font-family:var(--bebas);font-weight:400;font-size:clamp(34px,4vw,54px);line-height:1;letter-spacing:.01em;margin-top:4px}
+.cta p{max-width:460px;margin-top:8px;font-size:15px;opacity:.9}
+.cal{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;border-radius:999px;padding:15px 24px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .25s}
+.cal:hover{transform:translateY(-3px)}
+.cal svg{width:18px;height:18px}
+@media (max-width:1100px){.mx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.howpay{grid-template-columns:1fr}.mx-grid{grid-template-columns:1fr 1fr}.ai .grid2{padding:0 10px 10px}.ah b{font-size:21px}.ah .an{display:none}}
+
 /* barra inferior en celular */
 .mbar{display:none}
 
@@ -401,13 +494,14 @@ footer .logo{height:44px;width:auto}
 
 <header class="top">
   <a href="#" aria-label="HIGHLINE"><svg class="logo" role="img" aria-label="HIGHLINE" xmlns="http://www.w3.org/2000/svg" viewBox="12.70 -673.34 2034.18 683.11"><path d="M12.7 -664.06H144.04V-375.98H171.39V-664.06H303.22V0H171.39V-285.16H144.04V0H12.7ZM328.61 -664.06H463.38V0H328.61ZM486.33 -129.88V-533.69Q486.33 -603.03 524.66 -638.18Q562.99 -673.34 638.67 -673.34Q712.89 -673.34 750.73 -643.07Q788.57 -612.79 789.06 -553.22V-374.02L652.34 -374.51V-562.01Q652.34 -576.17 638.67 -576.17Q624.51 -576.17 624.51 -562.01V-87.89Q624.51 -81.05 628.17 -77.39Q631.84 -73.73 638.67 -73.73Q647.95 -73.73 653.32 -77.64V-284.18H640.62V-352.05H789.55V-23.44Q732.91 9.77 638.67 9.77Q562.99 9.77 524.66 -25.39Q486.33 -60.55 486.33 -129.88ZM813.96 -664.06H945.31V-375.98H972.66V-664.06H1104.49V0H972.66V-285.16H945.31V0H813.96ZM1129.88 -664.06H1264.65V-96.68H1331.54V0H1129.88ZM1352.05 -664.06H1486.82V0H1352.05ZM1512.21 -664.06H1652.83L1664.55 -571.29L1695.31 -246.09H1702.15L1682.62 -664.06H1799.32V0H1658.69L1646.97 -91.31L1612.3 -439.94L1605.47 -440.43L1627.93 0H1512.21ZM1824.71 -664.06H2045.41V-572.27H1960.94V-364.26H2027.83V-294.92H1960.94V-89.36H2046.88V0H1824.71Z" fill="#FFFFFF"/></svg></a>
-  <nav><a href="#paquetes">Paquetes</a><a href="#app">App</a><a href="#contenido">Contenido</a><a href="#web">Web</a></nav>
+  <nav><a href="#paquetes">Paquetes</a><a href="#contenido">Contenido</a><a href="#web">Página web</a><a href="#app">App</a><a href="#agendar" class="nav-cal">Agendar</a></nav>
 </header>
 
 <section class="hero">
   <h1 aria-label="Catálogo de servicios"><svg role="img" aria-label="CATÁLOGO" class="ttl" xmlns="http://www.w3.org/2000/svg" viewBox="-4.00 -170.11 466.01 176.07" ><path d="M2.05 -26.37V-106.54Q2.05 -120.51 9.77 -127.59Q17.48 -134.67 32.52 -134.67Q47.36 -134.67 55.03 -127.83Q62.7 -121 63.09 -107.42V-69.43H35.25V-109.77Q35.25 -112.6 32.52 -112.6Q29.69 -112.6 29.69 -109.77V-23.14Q29.69 -20.31 32.52 -20.31Q35.25 -20.31 35.25 -23.14V-63.38H63.09V-25.39Q62.6 -11.82 54.93 -4.93Q47.27 1.95 32.52 1.95Q17.48 1.95 9.77 -5.22Q2.05 -12.4 2.05 -26.37ZM95.12 -18.75H89.26L88.67 0H61.72L77.44 -132.81H106.84L122.66 0H95.7ZM94.63 -33.89 92.58 -95.8H91.6L89.75 -33.89ZM126.46 -112.89H116.7V-132.81H162.99V-112.89H153.32V0H126.46ZM190.53 -18.75H184.67L184.08 0H157.13L172.85 -132.81H202.25L218.07 0H191.11ZM190.04 -33.89 187.99 -95.8H187.01L185.16 -33.89ZM182.62 -166.11 204.69 -165.92 195.9 -137.01H177.25ZM221.09 -132.81H248.05V-19.34H261.43V0H221.09ZM265.04 -107.13Q265.04 -120.61 272.75 -127.64Q280.47 -134.67 295.61 -134.67Q310.64 -134.67 318.36 -127.59Q326.07 -120.51 326.07 -106.54V-26.37Q326.07 -12.4 318.36 -5.22Q310.64 1.95 295.61 1.95Q280.66 1.95 273.14 -5.18Q265.62 -12.3 265.04 -26.37ZM295.61 -20.31Q298.34 -20.31 298.34 -23.14V-109.77Q298.34 -112.6 295.61 -112.6Q292.87 -112.6 292.87 -109.77V-23.14Q292.87 -20.31 295.61 -20.31ZM329.88 -25.98V-106.74Q329.88 -120.61 337.55 -127.64Q345.21 -134.67 360.35 -134.67Q375.2 -134.67 382.76 -128.61Q390.33 -122.56 390.43 -110.64V-74.8L363.09 -74.9V-112.4Q363.09 -115.23 360.35 -115.23Q357.52 -115.23 357.52 -112.4V-17.58Q357.52 -16.21 358.25 -15.48Q358.98 -14.75 360.35 -14.75Q362.21 -14.75 363.28 -15.53V-56.84H360.74V-70.41H390.53V-4.69Q379.2 1.95 360.35 1.95Q345.21 1.95 337.55 -5.08Q329.88 -12.11 329.88 -25.98ZM394.92 -107.13Q394.92 -120.61 402.64 -127.64Q410.35 -134.67 425.49 -134.67Q440.53 -134.67 448.24 -127.59Q455.96 -120.51 455.96 -106.54V-26.37Q455.96 -12.4 448.24 -5.22Q440.53 1.95 425.49 1.95Q410.55 1.95 403.03 -5.18Q395.51 -12.3 394.92 -26.37ZM425.49 -20.31Q428.22 -20.31 428.22 -23.14V-109.77Q428.22 -112.6 425.49 -112.6Q422.75 -112.6 422.75 -109.77V-23.14Q422.75 -20.31 425.49 -20.31Z" fill="currentColor"/></svg><span style="display:block;height:10px"></span><svg role="img" aria-label="DE SERVICIOS" class="ttl" xmlns="http://www.w3.org/2000/svg" viewBox="-4.00 -138.67 624.80 144.72" ><path d="M2.54 -132.81H31.45Q46.29 -132.81 53.86 -126.03Q61.43 -119.24 61.43 -105.96V-26.95Q61.43 -13.57 53.86 -6.79Q46.29 0 31.54 0H2.54ZM31.05 -21.39Q32.91 -21.39 33.54 -22.51Q34.18 -23.63 34.18 -26.86V-105.76Q34.18 -109.08 33.54 -110.25Q32.91 -111.43 31.05 -111.43H28.61V-21.39ZM66.11 -132.81H110.25V-114.45H93.36V-72.85H106.74V-58.98H93.36V-17.87H110.55V0H66.11ZM140.04 -18.65V-44.24H164.36V-18.36Q164.36 -17.19 165.04 -16.36Q165.72 -15.53 167.09 -15.53Q168.46 -15.53 169.19 -16.31Q169.92 -17.09 169.92 -18.36Q169.92 -28.42 168.85 -34.77Q167.68 -41.99 165.53 -47.71Q163.38 -53.42 160.89 -57.57Q158.4 -61.72 154.39 -67.38Q149.61 -74.22 146.78 -79.3Q143.95 -84.38 142.04 -91.8Q140.14 -99.22 140.14 -109.28V-113.87Q140.43 -124.8 147.02 -129.74Q153.61 -134.67 166.41 -134.67Q180.08 -134.67 186.87 -129.25Q193.65 -123.83 193.75 -114.06V-94.92H170.31V-114.36Q170.31 -115.62 169.53 -116.36Q168.75 -117.09 167.48 -117.09Q166.21 -117.09 165.48 -116.36Q164.75 -115.62 164.75 -114.26Q164.75 -108.2 166.02 -102.83Q167.29 -96.97 169.82 -92.48Q172.36 -87.99 177.05 -81.15Q182.71 -73.14 186.23 -66.5Q189.75 -59.86 192.24 -49.22Q194.73 -38.57 194.73 -23.44V-17.38Q194.43 -7.81 187.4 -2.88Q180.37 2.05 168.46 2.05Q140.04 2.05 140.04 -18.65ZM199.61 -132.81H243.75V-114.45H226.86V-72.85H240.23V-58.98H226.86V-17.87H244.04V0H199.61ZM278.71 0 276.76 -47.95H276.66H273.14V0H247.46V-132.81H274.9Q284.47 -132.81 290.77 -131.01Q297.07 -129.2 300.59 -124.46Q304.1 -119.73 304.1 -111.13V-67.77Q304.1 -58.2 298.44 -53.42L304.3 0ZM278.71 -67.09V-110.35Q278.71 -112.5 278.03 -113.33Q277.34 -114.16 275.59 -114.16H273.14V-62.99H275.68Q277.34 -62.99 278.03 -63.92Q278.71 -64.84 278.71 -67.09ZM302.93 -132.81H329.88L332.91 -37.01H333.89L336.91 -132.81H363.87L348.14 0H318.65ZM366.21 -132.81H393.16V0H366.21ZM397.75 -26.37V-106.54Q397.75 -120.51 405.47 -127.59Q413.18 -134.67 428.22 -134.67Q443.07 -134.67 450.73 -127.83Q458.4 -121 458.79 -107.42V-69.43H430.96V-109.77Q430.96 -112.6 428.22 -112.6Q425.39 -112.6 425.39 -109.77V-23.14Q425.39 -20.31 428.22 -20.31Q430.96 -20.31 430.96 -23.14V-63.38H458.79V-25.39Q458.3 -11.82 450.63 -4.93Q442.97 1.95 428.22 1.95Q413.18 1.95 405.47 -5.22Q397.75 -12.4 397.75 -26.37ZM463.38 -132.81H490.33V0H463.38ZM494.92 -107.13Q494.92 -120.61 502.64 -127.64Q510.35 -134.67 525.49 -134.67Q540.53 -134.67 548.24 -127.59Q555.96 -120.51 555.96 -106.54V-26.37Q555.96 -12.4 548.24 -5.22Q540.53 1.95 525.49 1.95Q510.55 1.95 503.03 -5.18Q495.51 -12.3 494.92 -26.37ZM525.49 -20.31Q528.22 -20.31 528.22 -23.14V-109.77Q528.22 -112.6 525.49 -112.6Q522.75 -112.6 522.75 -109.77V-23.14Q522.75 -20.31 525.49 -20.31ZM559.77 -18.65V-44.24H584.08V-18.36Q584.08 -17.19 584.77 -16.36Q585.45 -15.53 586.82 -15.53Q588.18 -15.53 588.92 -16.31Q589.65 -17.09 589.65 -18.36Q589.65 -28.42 588.57 -34.77Q587.4 -41.99 585.25 -47.71Q583.11 -53.42 580.62 -57.57Q578.12 -61.72 574.12 -67.38Q569.34 -74.22 566.5 -79.3Q563.67 -84.38 561.77 -91.8Q559.86 -99.22 559.86 -109.28V-113.87Q560.16 -124.8 566.75 -129.74Q573.34 -134.67 586.13 -134.67Q599.8 -134.67 606.59 -129.25Q613.38 -123.83 613.48 -114.06V-94.92H590.04V-114.36Q590.04 -115.62 589.26 -116.36Q588.48 -117.09 587.21 -117.09Q585.94 -117.09 585.21 -116.36Q584.47 -115.62 584.47 -114.26Q584.47 -108.2 585.74 -102.83Q587.01 -96.97 589.55 -92.48Q592.09 -87.99 596.78 -81.15Q602.44 -73.14 605.96 -66.5Q609.47 -59.86 611.96 -49.22Q614.45 -38.57 614.45 -23.44V-17.38Q614.16 -7.81 607.13 -2.88Q600.1 2.05 588.18 2.05Q559.77 2.05 559.77 -18.65Z" fill="currentColor"/></svg></h1>
   <p>Arma tu plan en minutos: marca lo que necesitas y mira al instante cuánto pagas una sola vez y cuánto al mes. Todos los precios están en bolivianos.</p>
   <div class="steps"><span><b>1</b>Elige un paquete o arma el tuyo</span><span><b>2</b>Revisa tu total</span><span><b>3</b>Envíalo por WhatsApp o descárgalo en PDF</span></div>
+  <div class="hero-acts"><a class="hb hb--solid" href="#paquetes">Ver paquetes</a><a class="hb" id="heroCal" target="_blank" rel="noopener">Agendar una reunión</a></div>
   <svg class="mtn" viewBox="0 100 1600 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".6" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="M540.0 304.0 L562.0 268.0 L580.0 246.0 L598.0 226.0 L612.0 214.0 L626.0 224.0 L642.0 238.0 L662.0 232.0 L690.0 230.0 L716.0 220.0 L742.0 206.0 L766.0 196.0 L788.0 188.0 L804.0 194.0 L822.0 206.0 L842.0 202.0 L866.0 192.0 L892.0 180.0 L918.0 168.0 L942.0 158.0 L962.0 150.0 L980.0 158.0 L1000.0 170.0 L1024.0 190.0 L1050.0 214.0 L1078.0 246.0 L1100.0 304.1 L1080.0 280.6 L1060.0 260.8 L1040.0 249.3 L1020.0 245.8 L1000.0 236.2 L980.0 212.8 L960.0 198.0 L940.0 215.6 L920.0 237.2 L900.0 247.8 L880.0 256.7 L860.0 276.8 L840.0 295.2 L820.0 291.0 L800.0 265.6 L780.0 261.6 L760.0 270.2 L740.0 268.2 L720.0 266.1 L700.0 277.5 L680.0 294.6 L660.0 299.9 L640.0 301.8 L620.0 294.8 L600.0 304.1 L580.0 306.1 L560.0 306.2 L540.0 330.1 L520.0 363.0 Z" fill="url(#sg)"/><path class="k" pathLength="1" d="M4.2 544.2 L144.7 533.4 L262.0 517.2 L349.0 495.6 L416.9 465.0 L465.8 430.8 L505.2 385.8 L535.0 342.6 L557.0 310.2 L575.1 290.4 L593.2 272.4 L607.3 261.6 L621.5 270.6 L637.8 283.2 L658.2 277.8 L686.8 276.0 L713.6 267.0 L740.3 254.4 L765.1 245.4 L787.9 238.2 L804.4 243.6 L823.0 254.4 L843.6 250.8 L868.4 241.8 L895.1 231.0 L921.7 220.2 L946.2 211.2 L966.5 204.0 L984.7 211.2 L1004.9 222.0 L1029.0 240.0 L1054.9 261.6 L1082.7 290.4 L1114.3 326.4 L1153.4 366.0 L1206.9 403.8 L1279.5 441.6 L1366.7 475.8 L1475.0 502.8 L1596.1 519.0" fill="none" stroke="#fff" stroke-opacity="0.375" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="k" pathLength="1" d="M4.5 560.4 L141.0 550.8 L257.2 536.4 L345.4 517.2 L415.0 490.0 L465.4 459.6 L506.1 419.6 L536.8 381.2 L559.4 352.4 L578.0 334.8 L596.5 318.8 L611.0 309.2 L625.5 317.2 L642.0 328.4 L662.6 323.6 L691.6 322.0 L718.4 314.0 L745.1 302.8 L769.7 294.8 L792.1 288.4 L808.4 293.2 L826.7 302.8 L846.9 299.6 L871.0 291.6 L897.0 282.0 L922.8 272.4 L946.6 264.4 L966.2 258.0 L983.9 264.4 L1003.4 274.0 L1026.8 290.0 L1052.1 309.2 L1079.2 334.8 L1110.1 366.8 L1148.8 402.0 L1202.1 435.6 L1275.5 469.2 L1365.0 499.6 L1476.8 523.6 L1600.5 538.0" fill="none" stroke="#fff" stroke-opacity="0.33" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="k" pathLength="1" d="M0.7 576.6 L136.4 568.2 L255.0 555.6 L345.9 538.8 L417.7 515.0 L469.3 488.4 L510.6 453.4 L541.6 419.8 L564.2 394.6 L582.8 379.2 L601.2 365.2 L615.6 356.8 L629.9 363.8 L646.2 373.6 L666.5 369.4 L694.8 368.0 L721.0 361.0 L747.0 351.2 L770.8 344.2 L792.6 338.6 L808.4 342.8 L826.1 351.2 L845.6 348.4 L869.0 341.4 L894.3 333.0 L919.5 324.6 L942.7 317.6 L962.1 312.0 L979.5 317.6 L998.8 326.0 L1022.0 340.0 L1047.3 356.8 L1074.5 379.2 L1105.9 407.2 L1145.3 438.0 L1200.0 467.4 L1275.7 496.8 L1367.9 523.4 L1481.5 544.4 L1604.5 557.0" fill="none" stroke="#fff" stroke-opacity="0.285" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="k" pathLength="1" d="M-3.8 592.8 L135.1 585.6 L257.4 574.8 L350.3 560.4 L422.5 540.0 L473.8 517.2 L514.5 487.2 L544.8 458.4 L567.0 436.8 L585.0 423.6 L603.0 411.6 L616.9 404.4 L630.7 410.4 L646.6 418.8 L666.2 415.2 L693.7 414.0 L719.0 408.0 L744.3 399.6 L767.6 393.6 L788.9 388.8 L804.3 392.4 L821.7 399.6 L841.1 397.2 L864.3 391.2 L889.5 384.0 L914.8 376.8 L938.2 370.8 L957.8 366.0 L975.5 370.8 L995.3 378.0 L1019.1 390.0 L1045.0 404.4 L1073.1 423.6 L1105.4 447.6 L1146.1 474.0 L1202.5 499.2 L1279.8 524.4 L1372.7 547.2 L1484.8 565.2 L1604.3 576.0" fill="none" stroke="#fff" stroke-opacity="0.24" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="k" pathLength="1" d="M-4.8 609.0 L138.3 603.0 L262.2 594.0 L354.3 582.0 L425.0 565.0 L474.8 546.0 L514.3 521.0 L543.7 497.0 L565.1 479.0 L582.6 468.0 L600.1 458.0 L613.7 452.0 L627.2 457.0 L642.7 464.0 L662.1 461.0 L689.1 460.0 L714.3 455.0 L739.5 448.0 L762.8 443.0 L784.3 439.0 L800.0 442.0 L817.6 448.0 L837.4 446.0 L861.1 441.0 L887.0 435.0 L913.0 429.0 L937.2 424.0 L957.4 420.0 L975.7 424.0 L996.1 430.0 L1020.6 440.0 L1047.3 452.0 L1076.1 468.0 L1109.2 488.0 L1150.5 510.0 L1207.3 531.0 L1284.1 552.0 L1375.0 571.0 L1483.7 586.0 L1600.2 595.0" fill="none" stroke="#fff" stroke-opacity="0.195" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="k" pathLength="1" d="M-1.4 625.2 L143.0 620.4 L265.0 613.2 L354.4 603.6 L422.9 590.0 L471.4 574.8 L510.1 554.8 L539.1 535.6 L560.4 521.2 L577.9 512.4 L595.3 504.4 L609.0 499.6 L622.6 503.6 L638.2 509.2 L657.8 506.8 L685.4 506.0 L711.1 502.0 L737.0 496.4 L761.0 492.4 L783.2 489.2 L799.3 491.6 L817.6 496.4 L837.9 494.8 L862.4 490.8 L889.1 486.0 L915.8 481.2 L940.6 477.2 L961.2 474.0 L979.8 477.2 L1000.5 482.0 L1025.3 490.0 L1052.1 499.6 L1080.9 512.4 L1113.7 528.4 L1154.5 546.0 L1210.0 562.8 L1284.6 579.6 L1372.7 594.8 L1479.2 606.8 L1595.9 614.0" fill="none" stroke="#fff" stroke-opacity="0.15" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="k" pathLength="1" d="M3.3 641.4 L145.0 637.8 L263.2 632.4 L350.5 625.2 L418.2 615.0 L466.7 603.6 L505.9 588.6 L535.4 574.2 L557.2 563.4 L575.0 556.8 L593.0 550.8 L607.0 547.2 L621.1 550.2 L637.2 554.4 L657.4 552.6 L685.9 552.0 L712.4 549.0 L739.1 544.8 L763.8 541.8 L786.5 539.4 L803.0 541.2 L821.6 544.8 L842.2 543.6 L867.0 540.6 L893.9 537.0 L920.6 533.4 L945.3 530.4 L965.7 528.0 L984.1 530.4 L1004.5 534.0 L1028.8 540.0 L1055.0 547.2 L1083.0 556.8 L1114.8 568.8 L1154.3 582.0 L1208.1 594.6 L1280.9 607.2 L1367.9 618.6 L1475.4 627.6 L1595.4 633.0" fill="none" stroke="#fff" stroke-opacity="0.105" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path class="r" pathLength="1" d="M0.0 528.0 L140.0 516.0 L260.0 498.0 L350.0 474.0 L420.0 440.0 L470.0 402.0 L510.0 352.0 L540.0 304.0 L562.0 268.0 L580.0 246.0 L598.0 226.0 L612.0 214.0 L626.0 224.0 L642.0 238.0 L662.0 232.0 L690.0 230.0 L716.0 220.0 L742.0 206.0 L766.0 196.0 L788.0 188.0 L804.0 194.0 L822.0 206.0 L842.0 202.0 L866.0 192.0 L892.0 180.0 L918.0 168.0 L942.0 158.0 L962.0 150.0 L980.0 158.0 L1000.0 170.0 L1024.0 190.0 L1050.0 214.0 L1078.0 246.0 L1110.0 286.0 L1150.0 330.0 L1205.0 372.0 L1280.0 414.0 L1370.0 452.0 L1480.0 482.0 L1600.0 500.0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="962" cy="150" r="8" fill="#2B3BFF"/></svg>
 </section>
 
@@ -462,24 +556,44 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
   const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   const money = n => fmt(n) + " " + M;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   const title = (key, text) => TITLES[key] || '<span class="ttl-fb">' + esc(text) + "</span>";
 
   /* ---------- catálogo: índice de todo lo que se puede elegir ---------- */
   const A = DATA.app, C = DATA.contenido, W = DATA.web;
   const ITEMS = {};   // id -> {nombre, unico, mensual, grupo, tipo}
   const add = (o, grupo, extra) => { ITEMS[o.id] = Object.assign({ unico: o.unico || 0, mensual: o.mensual || 0, nombre: o.nombre, grupo }, extra || {}); };
-  add(A.basico, "App de gestión");
-  A.funciones.forEach(f => add(Object.assign({ unico: A.precioFuncion.unico || 0, mensual: A.precioFuncion.mensual || 0 }, f), "App de gestión", { fn: true }));
-  add(A.mantenimiento, "App de gestión");
-  C.paquetes.forEach(p => add(Object.assign({ nombre: "Paquete de " + p.piezas + " piezas al mes" }, p), "Contenido", { radio: "contenido" }));
+  C.paquetes.forEach(p => add(Object.assign({ nombre: "Paquete de " + p.piezas + " piezas al mes" }, p), "Contenido", { radio: "contenido", piezas: p.piezas }));
   C.extras.forEach(e => add(e, "Contenido"));
   W.opciones.forEach(o => add(Object.assign({}, o, { nombre: "Página web: " + o.nombre }), "Páginas web", { radio: "web" }));
   W.extras.forEach(e => add(e, "Páginas web"));
+  add(A.basico, "App de gestión");
+  A.funciones.forEach(f => add(Object.assign({ unico: A.precioFuncion.unico || 0, mensual: A.precioFuncion.mensual || 0 }, f), "App de gestión", { fn: true }));
+  add(A.mantenimiento, "App de gestión");
   const ORDER = Object.keys(ITEMS);
 
   /* ---------- estado ---------- */
   let sel = new Set();
-  try { (JSON.parse(localStorage.getItem("hl-cot") || "[]")).forEach(id => ITEMS[id] && sel.add(id)); } catch (e) {}
+  let mix = {}, packSel = null;
+  try {
+    (JSON.parse(localStorage.getItem("hl-cot2") || "[]")).forEach(id => ITEMS[id] && sel.add(id));
+    mix = JSON.parse(localStorage.getItem("hl-mix") || "{}") || {};
+  } catch (e) {}
+  const contentPack = () => C.paquetes.find(p => sel.has(p.id));
+  const mixUsed = () => C.tipos.reduce((s, t) => s + (mix[t] || 0), 0);
+  function clampMix() {
+    const cp = contentPack(), max = cp ? cp.piezas : 0;
+    let over = mixUsed() - max;
+    for (let k = C.tipos.length - 1; k >= 0 && over > 0; k--) { const t = C.tipos[k], take = Math.min(over, mix[t] || 0); mix[t] = (mix[t] || 0) - take; over -= take; }
+  }
+  function mixText() {
+    const cp = contentPack(); if (!cp) return "";
+    const parts = C.tipos.filter(t => mix[t]).map(t => mix[t] + " " + t.toLowerCase());
+    const left = cp.piezas - mixUsed();
+    if (left > 0) parts.push(left + " a definir");
+    return parts.join(", ");
+  }
+  const nameOf = id => { const i = ITEMS[id]; return i.piezas && contentPack() ? i.nombre + " (" + mixText() + ")" : i.nombre; };
   const QNUM = "HL-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000);
 
   /* ---------- pintar secciones ---------- */
@@ -497,40 +611,43 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
   const totalsOf = ids => ids.reduce((t, id) => { const i = ITEMS[id]; if (i) { t.u += i.unico; t.m += i.mensual; } return t; }, { u: 0, m: 0 });
 
   let h = "";
-  /* paquetes armados */
+  const ICON_1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M7 8h7a3 3 0 0 1 0 6H8"/></svg>';
+  const ICON_M = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg>';
+  const shortName = id => { const i = ITEMS[id]; return id === A.basico.id ? "App de gestión (Plan Básico)" : id === A.mantenimiento.id ? "Mantenimiento de la app" : i.nombre.replace("Página web: ", "Página web: "); };
+
+  /* 00 paquetes armados + cómo se paga */
   h += '<section class="sec" id="paquetes"><div class="sec-h"><div><div class="sec-n">00 · Para empezar rápido</div><h2>' + title("paquetes", "Paquetes") +
-    '</h2></div></div><p class="bajada">Toca un paquete y lo marcamos todo por ti. Después puedes sumar o quitar lo que quieras.</p><div class="packs">';
+    '</h2></div></div><p class="bajada">Combinaciones listas de nuestros servicios. Tocas una, la marcamos completa por ti y después puedes cambiar lo que quieras.</p>' +
+    '<div class="howpay reveal"><div><span class="hi">' + ICON_1 + '</span><b>Pago único</b><p>Se paga <strong>una sola vez</strong>, al empezar. Es lo que construimos para ti: tu página web, tu app y sus funciones, una sesión de fotos.</p></div>' +
+    '<div class="m"><span class="hi">' + ICON_M + '</span><b>Pago mensual</b><p>Se paga <strong>cada mes</strong> mientras el servicio siga activo: tu contenido para redes, el mantenimiento de la web o de la app y la publicidad.</p></div></div>' +
+    '<div class="packs">';
   DATA.paquetes.forEach(p => {
     const t = totalsOf(p.items);
-    const lines = [];
-    const fns = p.items.filter(id => ITEMS[id] && ITEMS[id].fn).length;
-    p.items.forEach(id => { const i = ITEMS[id]; if (i && !i.fn) lines.push(id === A.basico.id ? "App de gestión: " + i.nombre : id === A.mantenimiento.id ? "App: " + i.nombre.toLowerCase() : i.nombre.replace("Página web: ", "Web: ")); });
-    if (fns) lines.splice(lines.indexOf("App de gestión: " + A.basico.nombre) + 1, 0, "+ " + fns + " funciones extra en la app");
+    const ids = p.items.filter(id => ITEMS[id]);
+    const fns = ids.filter(id => ITEMS[id].fn);
+    const once = [], month = [];
+    ids.forEach(id => {
+      const i = ITEMS[id]; if (i.fn) return;
+      if (i.unico) once.push([shortName(id), i.unico]);
+      if (i.mensual) month.push([id === "w-full" ? "Mantenimiento de la web" : shortName(id), i.mensual]);
+    });
+    if (fns.length) once.push([fns.length + " funciones extra en la app", fns.reduce((s, id) => s + ITEMS[id].unico, 0)]);
+    const li = arr => arr.map(x => "<li><span>" + esc(x[0]) + "</span><b>" + money(x[1]) + "</b></li>").join("");
     h += '<button class="pack reveal' + (p.destacado ? " hot" : "") + '" data-pack="' + p.id + '">' + (p.destacado ? '<span class="tag">Más elegido</span>' : "") +
-      '<h3>' + esc(p.nombre) + '</h3><span class="para">' + esc(p.para) + '</span><ul>' + lines.map(l => "<li>" + esc(l) + "</li>").join("") + '</ul>' +
-      '<div class="pr"><div><small>Único</small><b>' + money(t.u) + '</b></div><div><small>Mensual</small><b>' + money(t.m) + '</b></div></div>' +
+      '<h3>' + esc(p.nombre) + '</h3><span class="para">' + esc(p.para) + '</span>' +
+      '<div class="pl"><small>Pagas una vez, al empezar</small><ul>' + li(once) + '</ul><div class="pt"><span>Total único</span><b>' + money(t.u) + '</b></div></div>' +
+      '<div class="pl"><small>Pagas cada mes</small><ul>' + li(month) + '</ul><div class="pt"><span>Total mensual</span><b>' + money(t.m) + '<em>/mes</em></b></div></div>' +
       '<span class="go"><i>→</i>Elegir este paquete</span></button>';
   });
-  h += "</div></section>";
+  h += '</div><div class="packinfo" id="packInfo" aria-live="polite"></div></section>';
 
-  /* 1) app */
-  const groups = [...new Set(A.funciones.map(f => f.grupo))];
-  h += '<section class="sec" id="app"><div class="sec-h"><div><div class="sec-n">01 · Pago único</div><h2>' + title("app", A.titulo) + '</h2></div></div>' +
-    '<p class="bajada">' + esc(A.bajada) + '</p>' +
-    '<div class="base reveal"><div class="base-l"><h3>' + esc(A.basico.nombre) + '</h3><div class="big num">' + fmt(A.basico.unico) + '<small>' + M + ' · pago único</small></div>' +
-    '<ul>' + A.basico.incluye.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
-    '<div class="base-r"><p>La base de tu sistema. Sobre ella sumas las funciones extra, a ' + money(A.precioFuncion.unico || A.precioFuncion.mensual) + ' cada una.</p>' +
-    '<button class="toggle" data-id="' + A.basico.id + '"><span>Quiero la app</span><span class="sw"></span></button>' + SERP + '</div></div>' +
-    '<div class="sub">Funciones extra <small>+' + money(A.precioFuncion.unico || 0) + ' c/u</small><span class="fn-count" id="fnCount"></span></div>' +
-    '<div class="chips" id="chips"><button class="chip on" data-f="*">Todas</button>' + groups.map(g => '<button class="chip" data-f="' + esc(g) + '">' + esc(g) + "</button>").join("") + "</div>" +
-    '<div class="grid2" id="fnGrid">' + A.funciones.map(f => optCard(f)).join("") + "</div>" +
-    '<div class="sub">Mensual <small>opcional</small></div><div class="grid2">' + optCard(A.mantenimiento) + "</div></section>";
-
-  /* 2) contenido */
+  /* 01 contenido */
   const base = C.paquetes[0].mensual / C.paquetes[0].piezas;
   const maxP = Math.max(...C.paquetes.map(p => p.piezas));
-  h += '<section class="sec" id="contenido"><div class="sec-h"><div><div class="sec-n">02 · Pago mensual · elige uno</div><h2>' + title("contenido", C.titulo) + '</h2></div></div>' +
-    '<p class="bajada">' + esc(C.bajada) + '</p><div class="cpacks">' +
+  h += '<section class="sec" id="contenido"><div class="sec-h"><div><div class="sec-n">01 · Pago mensual · elige un paquete</div><h2>' + title("contenido", C.titulo) + '</h2></div></div>' +
+    '<p class="bajada">' + esc(C.bajada) + '</p>' +
+    '<div class="incl reveal"><b>Todos los paquetes incluyen</b><ul>' + C.incluye.map(x => "<li>" + CHECK + esc(x) + "</li>").join("") + '</ul></div>' +
+    '<div class="cpacks">' +
     C.paquetes.map(p => {
       const pp = p.mensual / p.piezas, save = Math.round((1 - pp / base) * 100);
       return '<button class="cp reveal" data-id="' + p.id + '">' + (save > 0 ? '<span class="save">−' + save + '%</span>' : "") +
@@ -538,18 +655,41 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
         '<span class="pp">' + fmt(pp) + ' ' + M + ' por pieza' + (save > 0 ? ' · ahorras ' + money((base - pp) * p.piezas) + ' al mes' : "") + '</span>' +
         '<span class="bar"><i style="transform:scaleX(' + (p.piezas / maxP).toFixed(3) + ')"></i></span><span class="chk">' + CHECK + '</span></button>';
     }).join("") + '</div>' +
-    '<div class="sub">Extras de contenido</div><div class="grid2">' + C.extras.map(e => optCard(e)).join("") + "</div></section>";
+    '<div class="mix reveal" id="mix"></div>' +
+    '<div class="sub">Extras <small>se cobran aparte del paquete</small></div><div class="grid2">' + C.extras.map(e => optCard(e)).join("") + "</div></section>";
 
-  /* 3) web */
-  h += '<section class="sec" id="web"><div class="sec-h"><div><div class="sec-n">03 · Elige una opción</div><h2>' + title("web", W.titulo) + '</h2></div></div>' +
+  /* 02 web */
+  h += '<section class="sec" id="web"><div class="sec-h"><div><div class="sec-n">02 · Pago único · elige una opción</div><h2>' + title("web", W.titulo) + '</h2></div></div>' +
     '<p class="bajada">' + esc(W.bajada) + '</p><div class="wopts">' +
     W.opciones.map(o => '<button class="wo reveal' + (o.recomendado ? " reco" : "") + '" data-id="' + o.id + '">' + (o.recomendado ? '<span class="rec">Recomendado</span>' : "") +
       '<span class="chk">' + CHECK.replace('stroke="#fff"', "") + '</span><b>' + esc(o.nombre) + '</b><span>' + esc(o.detalle) + '</span>' +
-      '<span class="web-mock"></span><span class="pr num">' + fmt(o.unico || 0) + '<small> ' + M + '</small>' + (o.mensual ? '<small> + ' + fmt(o.mensual) + ' ' + M + '/mes</small>' : "") + '</span></button>').join("") +
-    '</div><div class="sub">Extras de web</div><div class="grid2">' + W.extras.map(e => optCard(e)).join("") + "</div></section>";
+      '<span class="web-mock"></span><span class="pr num">' + fmt(o.unico || 0) + '<small> ' + M + ' una vez</small>' + (o.mensual ? '<small> + ' + fmt(o.mensual) + ' ' + M + ' al mes</small>' : "") + '</span></button>').join("") +
+    '</div>' + (W.extras.length ? '<div class="sub">Extras de web</div><div class="grid2">' + W.extras.map(e => optCard(e)).join("") + "</div>" : "") + "</section>";
+
+  /* 03 app */
+  const groups = [...new Set(A.funciones.map(f => f.grupo))];
+  h += '<section class="sec" id="app"><div class="sec-h"><div><div class="sec-n">03 · Pago único</div><h2>' + title("app", A.titulo) + '</h2></div></div>' +
+    '<p class="bajada">' + esc(A.bajada) + '</p>' +
+    '<div class="base reveal"><div class="base-l"><h3>' + esc(A.basico.nombre) + '</h3><div class="big num">' + fmt(A.basico.unico) + '<small>' + M + ' · pago único</small></div>' +
+    '<ul>' + A.basico.incluye.map(x => "<li>" + esc(x) + "</li>").join("") + '</ul></div>' +
+    '<div class="base-r"><p>La base de tu sistema. Sobre ella sumas las funciones extra que quieras, a ' + money(A.precioFuncion.unico) + ' cada una, también en un solo pago.</p>' +
+    '<button class="toggle" data-id="' + A.basico.id + '"><span>Quiero la app</span><span class="sw"></span></button>' + SERP + '</div></div>' +
+    '<div class="sub">Funciones extra <small>+' + money(A.precioFuncion.unico) + ' c/u · toca una categoría para verlas</small><span class="fn-count" id="fnCount"></span></div>' +
+    '<div class="acc">' + groups.map(g => {
+      const fs = A.funciones.filter(f => f.grupo === g);
+      return '<div class="ag" data-g="' + esc(g) + '"><button class="ah" aria-expanded="false"><b>' + esc(g) + '</b><span class="an">' + fs.length + ' funciones</span>' +
+        '<span class="ac" data-c="' + esc(g) + '"></span><i class="chev"></i></button><div class="ap"><div class="ai"><div class="grid2">' + fs.map(f => optCard(f)).join("") + '</div></div></div></div>';
+    }).join("") + '</div>' +
+    '<div class="sub">Mensual <small>opcional</small></div><div class="grid2">' + optCard(A.mantenimiento) + "</div></section>";
+
+  /* cierre con Calendly */
+  h += '<section class="cta reveal" id="agendar"><div><span class="sec-n">¿Dudas?</span><h3>Agenda 15 minutos con nosotros</h3>' +
+    '<p>Te explicamos cada opción y armamos juntos el plan para tu negocio. Sin compromiso.</p></div>' +
+    '<a class="cal" href="' + esc(DATA.calendly) + '" target="_blank" rel="noopener">' + CAL_ICON + 'Agendar una reunión</a></section>';
 
   $("#main").innerHTML = h;
 
+  $("#heroCal").href = DATA.calendly;
   /* ---------- botones de WhatsApp ---------- */
   $("#waRow").innerHTML = DATA.whatsapp.map((w, i) => '<button class="wa" data-wa="' + i + '">' + WA_ICON + esc(w.nombre) + "</button>").join("");
 
@@ -576,24 +716,35 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
     if (pk) {
       const p = DATA.paquetes.find(x => x.id === pk.dataset.pack);
       sel = new Set(p.items.filter(id => ITEMS[id]));
-      render(); say("Paquete " + p.nombre + " cargado. Puedes ajustarlo abajo.");
+      packSel = p; clampMix();
+      render();
       document.querySelectorAll(".pack").forEach(b => b.classList.toggle("on", b === pk));
+      const pi = $("#packInfo"); pi.classList.remove("show"); void pi.offsetWidth; pi.classList.add("show");
+      pi.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+    const mx = e.target.closest("[data-mx]");
+    if (mx) {
+      const t = mx.dataset.mx, d = +mx.dataset.d, cp = contentPack(); if (!cp) return;
+      const v = (mix[t] || 0) + d;
+      if (v < 0 || (d > 0 && mixUsed() >= cp.piezas)) { mx.closest(".mx-row").classList.remove("shake"); void mx.offsetWidth; mx.closest(".mx-row").classList.add("shake"); return; }
+      mix[t] = v; render();
+      return;
+    }
+    const ah = e.target.closest(".ah");
+    if (ah) {
+      const g = ah.parentElement, open = !g.classList.contains("open");
+      g.classList.toggle("open", open); ah.setAttribute("aria-expanded", open);
       return;
     }
     const b = e.target.closest("[data-id]");
-    if (b && !b.closest("#lines")) { toggle(b.dataset.id); return; }
+    if (b && !b.closest("#lines")) { toggle(b.dataset.id); clampMix(); render(); return; }
     const rm = e.target.closest("[data-rm]");
     if (rm) { toggle(rm.dataset.rm, false); return; }
-    const ch = e.target.closest(".chip");
-    if (ch) {
-      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === ch));
-      document.querySelectorAll("#fnGrid .opt").forEach(o => o.classList.toggle("hide", ch.dataset.f !== "*" && o.dataset.g !== ch.dataset.f));
-      return;
-    }
     const wa = e.target.closest("[data-wa]");
     if (wa) { sendWA(DATA.whatsapp[+wa.dataset.wa]); return; }
   });
-  $("#clr").onclick = () => { sel.clear(); document.querySelectorAll(".pack").forEach(b => b.classList.remove("on")); render(); };
+  $("#clr").onclick = () => { sel.clear(); mix = {}; packSel = null; document.querySelectorAll(".pack").forEach(b => b.classList.remove("on")); render(); };
   $("#pdf").onclick = printPDF;
 
   /* ---------- totales animados ---------- */
@@ -622,7 +773,7 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
       const i = ITEMS[id];
       if (i.grupo !== g) { g = i.grupo; html += '<li class="gh">' + esc(g) + "</li>"; }
       const p = [i.unico ? money(i.unico) : "", i.mensual ? money(i.mensual) + "/mes" : ""].filter(Boolean).join(" + ");
-      html += '<li class="it"><span>' + esc(i.nombre) + '</span><span><b>' + p + '</b><button data-rm="' + id + '" aria-label="Quitar">×</button></span></li>';
+      html += '<li class="it"><span>' + esc(nameOf(id)) + '</span><span><b>' + p + '</b><button data-rm="' + id + '" aria-label="Quitar">×</button></span></li>';
     });
     $("#lines").innerHTML = html || '<li class="empty">Todavía no elegiste nada.<br>Marca un paquete o una opción.</li>';
     tween("tU", t.u, "<em>" + M + "</em>");
@@ -630,10 +781,35 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
     $("#mU").textContent = money(t.u); $("#mM").textContent = money(t.m); $("#mC").textContent = ids.length;
     const fnSel = A.funciones.filter(f => sel.has(f.id)).length;
     $("#fnCount").textContent = fnSel ? fnSel + " elegidas · " + money(fnSel * (A.precioFuncion.unico || 0)) : "";
+    document.querySelectorAll(".ac").forEach(el => {
+      const n = A.funciones.filter(f => f.grupo === el.dataset.c && sel.has(f.id)).length;
+      el.textContent = n ? n + " elegida" + (n > 1 ? "s" : "") : ""; el.classList.toggle("on", !!n);
+    });
+    /* reparto de piezas */
+    const cp = contentPack(), mixEl = $("#mix");
+    if (!cp) mixEl.innerHTML = '<p class="mx-empty">Elige un paquete y aquí decides cuántas piezas quieres de cada tipo.</p>';
+    else {
+      const used = mixUsed(), left = cp.piezas - used;
+      mixEl.innerHTML = '<div class="mx-h"><b>Reparte tus ' + cp.piezas + ' piezas</b><span>' + (left ? '<em>' + left + '</em> por definir: las vemos juntos después' : "¡Listo! Repartiste todas tus piezas") + '</span></div>' +
+        '<div class="mx-bar">' + C.tipos.map((t, k) => '<i class="t' + k + '" style="flex:' + (mix[t] || 0) + '"></i>').join("") + '<i class="free" style="flex:' + left + '"></i></div>' +
+        '<div class="mx-grid">' + C.tipos.map((t, k) => '<div class="mx-row"><div class="mx-t"><span class="dot t' + k + '"></span><b>' + esc(t) + '</b></div><div class="mx-c">' +
+          '<button data-mx="' + esc(t) + '" data-d="-1" aria-label="Menos ' + esc(t) + '"' + (mix[t] ? "" : " disabled") + '>−</button><span class="mx-n num">' + (mix[t] || 0) + '</span>' +
+          '<button data-mx="' + esc(t) + '" data-d="1" aria-label="Más ' + esc(t) + '"' + (left ? "" : " disabled") + '>+</button></div></div>').join("") + '</div>';
+    }
+    /* aviso del paquete elegido */
+    const pi = $("#packInfo");
+    if (packSel) {
+      const same = packSel.items.filter(id => ITEMS[id]).length === ids.length && packSel.items.every(id => sel.has(id));
+      const pt = totalsOf(packSel.items.filter(id => ITEMS[id]));
+      pi.innerHTML = '<span class="pi-ok">' + CHECK + '</span><div><b>' + (same ? "Elegiste el paquete " + esc(packSel.nombre) + "." : "Partiste del paquete " + esc(packSel.nombre) + " y lo ajustaste.") + '</b>' +
+        '<p>Ya marcamos todo abajo, en cada sección. Al empezar pagas <strong>' + money(same ? pt.u : t.u) + '</strong> una sola vez, y después <strong>' + money(same ? pt.m : t.m) + '</strong> cada mes.' +
+        (cp ? ' Ahora decide cuántos artes, videos, publicaciones y animaciones quieres.' : "") + ' Puedes sumar o quitar lo que quieras: el total se actualiza solo.</p>' +
+        '<div class="pi-acts">' + (cp ? '<a href="#contenido">Repartir mis ' + cp.piezas + ' piezas →</a>' : "") + '<a href="#web">Revisar todo →</a></div></div>';
+    } else pi.innerHTML = "";
     document.querySelectorAll(".wa, .pdf").forEach(b => b.disabled = !ids.length);
     $("#note").textContent = "Cotización " + QNUM + " · válida por " + DATA.validezDias + " días";
     if (changed) { const mb = $("#mbar"); mb.classList.remove("bump"); void mb.offsetWidth; mb.classList.add("bump"); }
-    try { localStorage.setItem("hl-cot", JSON.stringify(ids)); } catch (e) {}
+    try { localStorage.setItem("hl-cot2", JSON.stringify(ids)); localStorage.setItem("hl-mix", JSON.stringify(mix)); } catch (e) {}
   }
 
   /* ---------- WhatsApp ---------- */
@@ -646,7 +822,7 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
     ids.forEach(id => {
       const i = ITEMS[id];
       if (i.grupo !== g) { g = i.grupo; msg += "\n*" + g + "*\n"; }
-      msg += "• " + i.nombre + ": " + [i.unico ? money(i.unico) : "", i.mensual ? money(i.mensual) + "/mes" : ""].filter(Boolean).join(" + ") + "\n";
+      msg += "• " + nameOf(id) + ": " + [i.unico ? money(i.unico) : "", i.mensual ? money(i.mensual) + "/mes" : ""].filter(Boolean).join(" + ") + "\n";
     });
     msg += "\n*Pago único:* " + money(t.u) + "\n*Pago mensual:* " + money(t.m) + "\n\nCotización " + QNUM;
     window.open("https://wa.me/" + to.numero + "?text=" + encodeURIComponent(msg), "_blank");
@@ -661,7 +837,7 @@ const SERP = "<svg class=\"serp\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\
     ids.forEach(id => {
       const i = ITEMS[id];
       if (i.grupo !== g) { g = i.grupo; rows += '<tr class="g"><td colspan="3">' + esc(g) + "</td></tr>"; }
-      rows += "<tr><td>" + esc(i.nombre) + '</td><td class="r">' + (i.unico ? money(i.unico) : "—") + '</td><td class="r">' + (i.mensual ? money(i.mensual) : "—") + "</td></tr>";
+      rows += "<tr><td>" + esc(nameOf(id)) + '</td><td class="r">' + (i.unico ? money(i.unico) : "—") + '</td><td class="r">' + (i.mensual ? money(i.mensual) : "—") + "</td></tr>";
     });
     $("#doc").innerHTML =
       '<div class="dh">' + LOGO_DOC + '<div class="meta"><b>Cotización</b>N.º ' + QNUM + "<br>" + df(d) + "<br>Válida hasta el " + df(v) + "</div></div>" +
