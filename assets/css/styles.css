@@ -1,5 +1,17 @@
 /* ============ HIGHLINE ============ */
 
+/* Extenda (Zetafonts). Licencia de prueba: no se sube al repositorio público. */
+@font-face {
+  font-family: "Extenda Hecto";
+  src: url("../fonts/extenda/extenda-40-Hecto.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Extenda Peta";
+  src: url("../fonts/extenda/extenda-80-Peta.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
 @font-face {
   font-family: "Bebas Neue";
   src: url("../fonts/bebas-neue-latin-400-normal.woff2") format("woff2");
@@ -37,7 +49,8 @@
   --accent: #2b3bff;        /* azul cobalto HIGHLINE */
   --accent-hover: #1f2de0;
 
-  --display: "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
+  --display: "Extenda Hecto", "Bebas Neue", "Oswald", "Arial Narrow", sans-serif;
+  --display-wide: "Extenda Peta", "Extenda Hecto", "Bebas Neue", sans-serif;
   --text: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --pad: clamp(20px, 5vw, 72px);
@@ -1029,3 +1042,10 @@ html:not(.js) .navbar-bg { opacity: 1; }
 /* v13: zoom a la cumbre */
 .hero__world { position: absolute; inset: 0; will-change: transform; }
 .hero__fade { background: var(--white); }
+
+/* v14: Extenda */
+.marquee__row { font-family: var(--display-wide); font-size: clamp(48px, 8vw, 136px); line-height: 1; }
+.contact__title, .footer__brand, .founder__mono, .hl-word, .kin span, .marquee__row,
+.nav__brand, .s1-title, .s3-big, .section-title, .service__title, .statement__title {
+  text-transform: uppercase;
+}
