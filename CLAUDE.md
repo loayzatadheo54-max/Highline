@@ -6,3 +6,6 @@
 
 ## Videos
 - Los videos se hacen con Remotion y código.
+
+## Material de clientes
+- Todo lo de clientes (propuestas, videos, documentos) está en el repo **privado** `loayzatadheo54-max/highline-clientes`, nunca en este repo público. Agrégalo a la sesión con `add_repo` cuando haga falta.
